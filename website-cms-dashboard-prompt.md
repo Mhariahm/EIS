@@ -623,7 +623,7 @@ Create a secure, user-friendly admin dashboard that enables non-technical staff 
 
 - **Hosting**: Cloud hosting (AWS, DigitalOcean, Heroku) or VPS
 - **SSL Certificate**: HTTPS required
-- **Domain**: `admin.excellenceinternational.edu` or subdomain
+- **Domain**: `admin.excellenceinternationalschools.com` or subdomain
 - **Backup**: Automated daily backups
 - **Monitoring**: Error tracking and performance monitoring
 - **Environment Variables**: Secure configuration management

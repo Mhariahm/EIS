@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 
 # Sitemap
-Sitemap: https://excellenceinternational.edu/sitemap.xml
+Sitemap: https://excellenceinternationalschools.com/sitemap.xml
 
 # Crawl-delay for respectful crawling
 Crawl-delay: 1

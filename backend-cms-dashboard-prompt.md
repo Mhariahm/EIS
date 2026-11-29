@@ -859,7 +859,7 @@ class FileUploadService
     "school_motto": "Good Readers are Leaders",
     "logo_url": "https://...",
     "favicon_url": "https://...",
-    "site_url": "https://excellenceinternational.edu",
+    "site_url": "https://excellenceinternationalschools.com",
     "primary_color": "#2d5a27",
     "secondary_color": "#f4a261",
     "accent_color": "#e76f51"
@@ -1137,7 +1137,7 @@ private function handleApiException($request, Throwable $exception)
 ```env
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://api.excellenceinternational.edu
+APP_URL=https://api.excellenceinternationalschools.com
 
 DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
@@ -1146,8 +1146,8 @@ DB_DATABASE=eis_cms
 DB_USERNAME=your_username
 DB_PASSWORD=your_password
 
-SANCTUM_STATEFUL_DOMAINS=admin.excellenceinternational.edu
-SESSION_DOMAIN=.excellenceinternational.edu
+SANCTUM_STATEFUL_DOMAINS=admin.excellenceinternationalschools.com
+SESSION_DOMAIN=.excellenceinternationalschools.com
 
 AWS_ACCESS_KEY_ID=your_key
 AWS_SECRET_ACCESS_KEY=your_secret
@@ -1326,7 +1326,7 @@ APP_NAME="EIS CMS API"
 APP_ENV=production
 APP_KEY=base64:your-generated-key
 APP_DEBUG=false
-APP_URL=https://api.excellenceinternational.edu
+APP_URL=https://api.excellenceinternationalschools.com
 
 DB_CONNECTION=pgsql
 DB_HOST=your-db-host

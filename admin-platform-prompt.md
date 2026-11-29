@@ -16,7 +16,7 @@ The school currently has a modern, responsive website with the following pages:
 - **Name**: Excellence International Schools
 - **Location**: 01 BP Abidjan, Côte d'Ivoire, Abobo
 - **Phone**: (225) 050 594 4492
-- **Email**: info@excellenceinternational.edu
+- **Email**: info@excellenceinternationalschools.com
 - **Programs**: English, French, and Arabic education (Pre-K through 8th Grade)
 - **Motto**: "Good Readers are Leaders"
 - **Mission**: Nurturing excellence through faith-based education
@@ -238,7 +238,7 @@ The school currently has a modern, responsive website with the following pages:
 ### Deployment Requirements
 - **Hosting**: Cloud-based hosting with high availability
 - **SSL Certificate**: HTTPS encryption for all communications
-- **Domain**: Subdomain like admin.excellenceinternational.edu
+- **Domain**: Subdomain like admin.excellenceinternationalschools.com
 - **Monitoring**: Application performance monitoring
 - **Updates**: Easy deployment and rollback capabilities
 
