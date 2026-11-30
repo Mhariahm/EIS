@@ -17,8 +17,8 @@ const outDir = process.argv[2] ?? dirname(fileURLToPath(import.meta.url));
 const baseUrl = (process.argv[3] ?? 'http://eis.test').replace(/\/$/, '');
 const pages = {
     accueil: '/',
-    calendrier: '/academic-calendar.html',
-    admissions: '/admissions.html',
+    calendrier: '/academic-calendar',
+    admissions: '/admissions',
 };
 const widths = [375, 768, 1440];
 const viewportHeight = 900;

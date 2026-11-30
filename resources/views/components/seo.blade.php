@@ -1,0 +1,5 @@
+@props(['title', 'description'])
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $description }}">
+<link rel="canonical" href="{{ url()->current() }}">
+{{ $slot }}

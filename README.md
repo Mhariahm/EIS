@@ -26,6 +26,7 @@ A modern, responsive website for Excellence International Schools - an Islamic e
 
 ## 🛠️ Technologies Used
 
+- **Laravel 13 (PHP 8.4+)** with Blade, MySQL 8.4 and Vite
 - **HTML5**: Semantic markup with modern features
 - **CSS3**: Advanced styling with Flexbox, Grid, and animations
 - **JavaScript**: Interactive features and smooth user experience
@@ -57,31 +58,43 @@ The website is fully responsive and optimized for:
 
 ```
 EIS/
-├── index.html              # Main HTML file
-├── style.css               # Modern CSS styles
-├── README.md               # Project documentation
-├── Image/                  # Image assets directory
-│   ├── logo_School.jpg
-│   ├── Img_1_1.jpg
-│   ├── Img_12.avif
-│   ├── Img_13.jpg
-│   ├── esquisse-darchitecte.jpg
-│   ├── Cite1.png
-│   └── Cite2.png
-└── Images et Icones/       # Original image directory
-    ├── Logo.png
-    ├── LogoVerte.png
-    ├── P-1C-College.jpg
-    ├── P-Primaire.jpg
-    ├── P-University.jpg
-    └── logo/
+├── app/ routes/ config/       # Laravel application
+├── resources/views/           # Blade pages and components
+├── resources/css/ js/         # Styles and JavaScript modules (built with Vite)
+├── public/                    # Web root (images, robots.txt, sitemap.xml)
+├── tests/                     # Automated tests
+├── docs/                      # Development plan and reference screenshots
+└── legacy/                    # Former static site, kept as a visual reference (not public)
 ```
 
 ## 🚀 Getting Started
 
-1. **Clone or Download** the project files
-2. **Open** `index.html` in a modern web browser
-3. **Enjoy** the modern, responsive school website!
+Requirements: PHP 8.4+, Composer, Node.js 22+ and MySQL 8.4 (same version as production, not MariaDB).
+
+1. As a MySQL administrator, create a local user and two databases (`eis_test` is used by the tests, which erase its data):
+
+   ```sql
+   CREATE DATABASE eis CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE DATABASE eis_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE USER 'eis'@'localhost' IDENTIFIED BY 'choose-a-password';
+   GRANT ALL PRIVILEGES ON eis.* TO 'eis'@'localhost';
+   GRANT ALL PRIVILEGES ON eis_test.* TO 'eis'@'localhost';
+   ```
+
+2. Install the project:
+
+   ```bash
+   composer install
+   cp .env.example .env   # then set DB_PORT and DB_PASSWORD
+   php artisan key:generate
+   php artisan migrate
+   npm install
+   npm run build
+   ```
+
+3. Open `http://eis.test` with Laravel Herd, or run `php artisan dev`.
+
+Run the checks with `vendor/bin/pint --test` and `php artisan test`.
 
 ## 📞 Contact Information
 

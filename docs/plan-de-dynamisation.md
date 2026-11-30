@@ -94,7 +94,7 @@ Dernières versions relevées sur Packagist le 29/11/2026. Les contraintes décl
 |---|---|
 | Langage et framework | **PHP 8.4 minimum** (requis par plusieurs paquets Spatie ; 8.5 sur ce poste), **Laravel 13** |
 | Administration | **Filament 5** |
-| Base de données | **PostgreSQL** en local, en test et en production. Si l'hébergeur ne propose que MySQL 8, utiliser MySQL partout. |
+| Base de données | **MySQL 8.4** en local, en test et en production (choix confirmé le 30/11/2026). |
 | Traductions | `spatie/laravel-translatable` 6 et `lara-zeus/spatie-translatable` 2 |
 | Images | `spatie/laravel-medialibrary` 11 et son plugin Filament (WebP, plusieurs tailles) |
 | Rôles | `spatie/laravel-permission` 8 et des policies Laravel |
@@ -103,6 +103,42 @@ Dernières versions relevées sur Packagist le 29/11/2026. Les contraintes décl
 | CSS et JavaScript | `style.css` conservé, JavaScript regroupé, fichiers compilés par Vite. Pas de refonte graphique. |
 
 Redis n'est pas nécessaire au départ : le cache et la file d'attente utiliseront la base de données.
+
+### Hébergement mutualisé
+
+Choix confirmé le 30/11/2026, avec MySQL 8.4. L'offre reste à préciser. L'architecture ne change pas, mais l'exploitation s'adapte :
+
+| Sujet | Solution |
+|---|---|
+| Base de données | MySQL 8.4 en local, dans les tests et en production. MySQL 8.0 n'est plus maintenu par Oracle depuis avril 2026. |
+| File d'attente | Pas de worker permanent. Une tâche cron lance le planificateur, qui traite la file avec `queue:work --stop-when-empty` et une durée limitée, sans exécutions simultanées. Les e-mails partent donc avec un léger délai. |
+| Compilation | Vite et Composer s'exécutent dans l'intégration continue. Le serveur reçoit `vendor/` (sans les paquets de développement) et `public/build/` : Node.js n'y est pas nécessaire. |
+| Dossier public | Le domaine doit pointer vers `public/`. **Ne jamais placer tout le projet dans un dossier accessible par le web** : `.env` et le code pourraient être exposés. |
+| Images | Les versions WebP sont créées par la file d'attente, avec des limites de taille adaptées à la mémoire disponible. |
+| Sauvegardes | Copie quotidienne de la base et des médias vers un stockage externe. La solution dépend des outils autorisés, comme `mysqldump`. |
+| Déploiement | Par SSH, avec plusieurs versions et un retour en arrière si l'offre le permet. |
+
+**À vérifier auprès de l'hébergeur**
+
+Indispensable :
+
+- [ ] PHP 8.4 ou plus, **pour le web, SSH et cron**
+- [ ] MySQL 8.4 (version annoncée) : à vérifier sur le serveur avec `SELECT VERSION();`. Le résultat doit commencer par `8.4` et ne pas contenir « MariaDB ».
+- [ ] Extensions PHP : celles requises par Laravel, et `curl`, `exif`, `gd` (avec WebP), `intl`, `zip` et `pdo_mysql`
+- [ ] Domaine dirigé vers le dossier `public/`
+- [ ] Tâches cron : idéalement toutes les minutes, toutes les 5 minutes au maximum
+- [ ] Accès SSH (pour les migrations et le déploiement)
+- [ ] HTTPS, et envoi d'e-mails par SMTP authentifié avec SPF, DKIM et DMARC
+
+À préciser :
+
+- [ ] `memory_limit` (256 Mo conseillés), durée d'exécution maximale et taille d'envoi (8 Mo conseillés)
+- [ ] Espace disque, limite du nombre de fichiers (inodes) et quota d'e-mails
+- [ ] Liens symboliques, fonction `proc_open` et outils de sauvegarde de la base
+- [ ] Sous-domaine et base séparés pour la préproduction
+- [ ] Pays d'hébergement des données
+
+Sans PHP 8.4, cron ou dossier `public/` configurable, il faut **choisir une autre offre**. Sans SSH, il faut d'abord prévoir une autre méthode sûre pour les migrations.
 
 ### Organisation du dépôt
 
@@ -146,7 +182,7 @@ S'y ajoutent les tables de Laravel et des paquets : `users`, `media`, rôles et 
 **Règles à respecter**
 
 - **Publication :** un article est public si `status = published` **et** si `published_at` est passé. Cette règle est écrite une seule fois, dans un scope. La publication programmée ne dépend donc pas d'une tâche planifiée.
-- **Année en cours :** une seule année par campus. Le changement se fait dans une transaction et une contrainte en base l'impose.
+- **Année en cours :** une seule année par campus. Le changement se fait dans une transaction et une contrainte en base l'impose. Avec MySQL, il s'agit d'une colonne générée avec un index unique.
 - **Dates :** elles sont stockées comme de vraies dates et mises en forme selon la langue. Deux jours fériés non consécutifs, comme « 20 & 23 mars », donnent deux enregistrements.
 - **Contenu structuré :** `pages.content` suit une structure fixe par page. Ce n'est pas un constructeur de pages libre, qui risquerait de casser le design.
 - **Images :** les images informatives ont un texte alternatif obligatoire ; les images décoratives ont un texte alternatif vide.
@@ -211,12 +247,18 @@ Les durées sont indicatives, pour **un développeur Laravel expérimenté à te
 
 ### Lot 1 : socle Laravel et pages Blade
 
-- [ ] Déplacer le site dans `legacy/`, installer Laravel et configurer PostgreSQL, puis vérifier `http://eis.test`.
-- [ ] Créer le layout et les composants communs : en-tête, pied de page, SEO, cartes, fenêtres modales.
-- [ ] Convertir l'accueil, le calendrier et les admissions en Blade, sans changer leur contenu.
-- [ ] Regrouper le JavaScript et corriger l'erreur due aux liens `#` (T5). Compiler les fichiers avec Vite.
-- [ ] Ajouter les routes du site et les redirections 301 des pages converties.
-- [ ] Mettre en place l'intégration continue : Pint, tests et compilation Vite, avec PostgreSQL.
+- [x] Déplacer le site dans `legacy/`, installer Laravel 13 et vérifier `http://eis.test`.
+- [x] Configurer MySQL dans `.env.example`, les tests et l'intégration continue (8.4).
+- [x] Installer MySQL 8.4.13 sur ce poste et créer les bases `eis` et `eis_test`, dans une instance réservée au projet (port 3309, données dans `~/.eis-mysql84`).
+- [ ] Créer l'utilisateur MySQL `eis`, renseigner `DB_PASSWORD` dans `.env`, puis lancer les migrations (voir le README).
+- [x] Créer le layout et les composants communs : en-tête, pied de page, SEO, cartes, fenêtres modales.
+- [x] Convertir l'accueil, le calendrier et les admissions en Blade, sans changer leur contenu.
+- [x] Regrouper le JavaScript, corriger l'erreur due aux liens `#` (T5) et celle du script des admissions. Compiler les fichiers avec Vite.
+- [x] Ajouter les routes du site et les redirections 301 des pages converties.
+- [x] Écrire l'intégration continue : Pint, tests et compilation Vite, avec MySQL.
+- [ ] Vérifier sa première exécution sur GitHub. Ses étapes sont vérifiées en local avec PHP 8.4 et MySQL 8.4.13.
+
+Les 5 images utilisées sont dans `public/images/`, sans doublon. Les sessions sont en fichiers : les pages publiques fonctionnent donc sans base de données. Ce choix sera revu au lot 2.
 
 **Terminé quand :** les 3 pages correspondent aux captures aux 3 largeurs, les redirections sont testées et l'intégration continue passe.
 
@@ -280,7 +322,7 @@ Les frais et le formulaire d'inscription en ligne **restent désactivés**. Le f
 
 - [ ] Préparer une préproduction protégée et non indexée, puis y faire la recette avec l'école.
 - [ ] Optimiser les requêtes, les images et le cache. Vider le cache à chaque modification, sans jamais y mettre de brouillon ni de page d'administration.
-- [ ] Configurer HTTPS, l'e-mail (SPF, DKIM, DMARC), le worker de file d'attente, le planificateur et le suivi des erreurs.
+- [ ] Configurer HTTPS, l'e-mail (SPF, DKIM, DMARC), le planificateur et la file d'attente par cron et le suivi des erreurs.
 - [ ] Sauvegarder chaque jour la base **et** les médias hors du serveur, puis **tester une restauration**.
 - [ ] Répéter le déploiement et le retour en arrière. Avant la bascule, sauvegarder le site actuel et noter sa configuration DNS.
 - [ ] Former l'équipe (2 sessions) et remettre un guide illustré.
@@ -307,17 +349,17 @@ Chaque page demande des données réelles, l'accord des personnes ou organismes 
 | Mélange des contenus des deux campus | Régler C1 à C3 avant l'import. Rattacher le calendrier et les admissions à un campus. |
 | Design modifié pendant la migration | Convertir les pages sans changement au lot 1, puis les dynamiser. |
 | Perte de référencement | Redirections testées, sitemap à jour, suivi dans la Search Console. |
-| Hébergement incompatible | Vérifier **avant le lot 1** : PHP 8.4+, base de données, extensions PHP, accès SSH, cron et worker. |
+| Hébergement incompatible | Vérifier la liste « Hébergement mutualisé » (section 3) **avant de choisir l'offre et de commencer le lot 2**. |
 | Périmètre qui s'étend vers la gestion scolaire | Traiter ces demandes dans un projet séparé. |
 
 ## 8. Décisions à valider
 
-Sans autre choix, la recommandation s'applique. **Les décisions 1 et 2 sont à confirmer avant le lot 1.**
+Sans autre choix, la recommandation s'applique. **Les conditions de l'offre d'hébergement sont à vérifier avant le lot 2.**
 
 | # | Décision | Recommandation |
 |---|---|---|
-| 1 | Architecture | Laravel + Blade + Filament, dans une seule application |
-| 2 | Hébergement | Un VPS avec PHP 8.4+ et PostgreSQL. Un hébergement mutualisé doit remplir les conditions de la section 7. |
+| 1 | Architecture | **Laravel + Blade + Filament, dans une seule application (validé)** |
+| 2 | Hébergement | **Mutualisé avec MySQL 8.4 (validé).** Les autres conditions de l'offre restent à vérifier (section 3). |
 | 3 | Campus | Un seul site, avec des contenus par campus. Le Nigeria reste masqué tant que ses coordonnées ne sont pas validées. |
 | 4 | Langues | Anglais et français au lancement, arabe ensuite |
 | 5 | Pages personnel, partenaires et bibliothèque | Hors ligne au lancement |
@@ -326,4 +368,4 @@ Sans autre choix, la recommandation s'applique. **Les décisions 1 et 2 sont à 
 
 ## 9. Prochaine étape
 
-La partie technique du **lot 0** est terminée. Avant le lot 1, il faut confirmer les décisions 1 et 2 et vérifier l'hébergement. Il faut aussi nommer un responsable et envoyer le [questionnaire](questions-ecole.md) à l'école.
+Le code du **lot 1** est prêt. Avant le lot 2, il faut vérifier les conditions de l'offre mutualisée, créer l'utilisateur MySQL et lancer les migrations sur ce poste, puis vérifier l'intégration continue sur GitHub. Il reste aussi à nommer un responsable et envoyer le [questionnaire](questions-ecole.md) à l'école.
