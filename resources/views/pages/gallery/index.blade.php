@@ -1,18 +1,18 @@
 @inject('site', 'App\Support\Site')
-<x-layout :title="'Gallery - '.$site->name()" :description="'Photo gallery of '.$site->name()">
-    <x-page-header title="Gallery" subtitle="Moments from our school life" breadcrumb="Gallery" />
+<x-layout :title="__('Gallery').' - '.$site->name()" :description="__('Photo gallery of :school', ['school' => $site->name()])">
+    <x-page-header :title="__('Gallery')" :subtitle="__('Moments from our school life')" :breadcrumb="__('Gallery')" />
 
     <section class="news-events-section">
         @if ($albums->isEmpty())
-            <p class="news-empty">There are no photos to show yet.</p>
+            <p class="news-empty">{{ __('There are no photos to show yet.') }}</p>
         @else
             <div class="gallery-grid">
                 @foreach ($albums as $album)
                     <article class="gallery-item">
-                        <a href="{{ route('gallery.show', $album->slug) }}">
+                        <a href="{{ lroute('gallery.show', $album->slug) }}">
                             <img src="{{ $album->photos->first()->imageUrl(App\Models\GalleryPhoto::IMAGE, 'card') }}" alt="" loading="lazy">
                             <h2>{{ $album->title }}</h2>
-                            <p>{{ $album->photos->count() }} {{ Str::plural('photo', $album->photos->count()) }}</p>
+                            <p>{{ trans_choice(':count photo|:count photos', $album->photos->count()) }}</p>
                         </a>
                     </article>
                 @endforeach
@@ -21,6 +21,6 @@
     </section>
 
     <x-slot:footer>
-        <x-site-footer ctaTitle="Want to know more about our school?" ctaText="Contact us or schedule a visit" />
+        <x-site-footer :ctaTitle="__('Want to know more about our school?')" :ctaText="__('Contact us or schedule a visit')" />
     </x-slot:footer>
 </x-layout>

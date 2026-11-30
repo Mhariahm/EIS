@@ -3,7 +3,7 @@
 @if ($campuses->count() > 1)
     <nav class="campus-selector" aria-label="Campus">
         @foreach ($campuses as $item)
-            <a href="{{ route($route, ['campus' => $item->slug]) }}" @class(['active' => $item->is($campus)]) @if ($item->is($campus)) aria-current="page" @endif>{{ $item->name }}</a>
+            <a href="{{ lroute($route, ['campus' => $item->slug]) }}" @class(['active' => $item->is($campus)]) @if ($item->is($campus)) aria-current="page" @endif>{{ $item->name }}</a>
         @endforeach
     </nav>
 @elseif ($campus && ! $campus->is_primary)

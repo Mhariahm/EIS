@@ -134,6 +134,11 @@ class PostResource extends Resource
                         ->label('Fin')
                         ->seconds(false)
                         ->afterOrEqual('event_starts_at'),
+                    TextInput::make('event_location')
+                        ->label('Lieu')
+                        ->helperText('À traduire aussi. Sans lieu, l\'événement n\'est pas signalé comme tel aux moteurs de recherche.')
+                        ->maxLength(200)
+                        ->columnSpanFull(),
                 ]),
 
             Section::make('Image')

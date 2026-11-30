@@ -12,7 +12,7 @@ export function initContactForm() {
     const update = () => {
         const isWhatsApp = form.querySelector('input[name="channel"]:checked')?.value === 'whatsapp';
         icon.className = isWhatsApp ? 'fab fa-whatsapp' : 'fas fa-envelope';
-        text.textContent = isWhatsApp ? 'Send via WhatsApp' : 'Send via Email';
+        text.textContent = isWhatsApp ? form.dataset.whatsapp : form.dataset.email;
         button.className = `submit-btn ${isWhatsApp ? 'whatsapp-btn' : 'email-btn'}`;
     };
 
@@ -21,7 +21,7 @@ export function initContactForm() {
 
     form.addEventListener('submit', () => {
         button.disabled = true;
-        text.textContent = 'Sending...';
+        text.textContent = form.dataset.sending;
     });
 
     // Retour arrière : le navigateur peut réafficher la page avec le bouton bloqué.

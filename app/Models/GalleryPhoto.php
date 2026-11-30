@@ -39,9 +39,9 @@ class GalleryPhoto extends Model implements HasMedia
      * @param  Builder<GalleryPhoto>  $query
      */
     #[Scope]
-    protected function visible(Builder $query): void
+    protected function visible(Builder $query, ?string $locale = null): void
     {
-        $locale = app()->getLocale();
+        $locale ??= app()->getLocale();
 
         $query->whereNotNull("alt->{$locale}")
             ->where("alt->{$locale}", '!=', '')

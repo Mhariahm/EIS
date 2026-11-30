@@ -29,6 +29,8 @@ class Site
     /** Campus choisi par le visiteur sur la page affichée. */
     private ?Campus $selected = null;
 
+    private ?string $campusParameter = null;
+
     /** @var ?Collection<int, Campus> */
     private ?Collection $campuses = null;
 
@@ -99,7 +101,16 @@ class Site
         $campus = is_string($slug) ? $available->firstWhere('slug', $slug) : null;
         abort_if($campus === null, 404);
 
+        // Le premier campus est affiché par défaut : il n'a pas besoin de paramètre.
+        $this->campusParameter = $campus->is($available->first()) ? null : $campus->slug;
+
         return $this->selected = $campus;
+    }
+
+    /** Campus à garder dans l'adresse de la page, s'il n'est pas celui par défaut. */
+    public function campusParameter(): ?string
+    {
+        return $this->campusParameter;
     }
 
     /** Le formulaire et la carte de l'accueil concernent le premier campus. */
@@ -143,7 +154,7 @@ class Site
     {
         if ($this->legalPages === null) {
             $public = Page::whereIn('key', array_keys(Page::LEGAL))->get()->filter->isPublic()->pluck('key')->all();
-            $this->legalPages = array_intersect_key(Page::LEGAL, array_flip($public));
+            $this->legalPages = array_map(__(...), array_intersect_key(Page::LEGAL, array_flip($public)));
         }
 
         return $this->legalPages;

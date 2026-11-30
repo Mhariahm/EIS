@@ -1,8 +1,8 @@
-Hello,
+{!! __('Hello,') !!}
 
-Someone asked to subscribe this address to the {!! $school !!} newsletter.
+{!! __('Someone asked to subscribe this address to the :school newsletter.', ['school' => $school]) !!}
 
-To confirm, open this link within {{ config('eis.newsletter_confirmation_days') }} days and click "Confirm my subscription":
+{!! __('To confirm, open this link within :days days and click "Confirm my subscription":', ['days' => config('eis.newsletter_confirmation_days')]) !!}
 {!! $url !!}
 
-If it was not you, ignore this email. You will not be subscribed.
+{!! __('If it was not you, ignore this email. You will not be subscribed.') !!}

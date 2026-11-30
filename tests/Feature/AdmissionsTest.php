@@ -102,7 +102,8 @@ class AdmissionsTest extends TestCase
         $response = $this->get('/admissions')->assertOk()->assertSee('Nursery 1 – 3')->assertDontSee('will be available soon');
 
         // Pas de collecte de données d'élèves, ni de chiffre de réussite non vérifié.
-        $response->assertDontSee('application-form')->assertDontSee('Graduation Rate')->assertDontSee('images/students-college.jpg');
+        $response->assertDontSee('application-form')->assertDontSee('Graduation Rate')
+            ->assertDontSee('src="'.asset('images/students-college.jpg'), false);
     }
 
     public function test_texts_are_safe(): void

@@ -1,26 +1,38 @@
 export function initNavigation() {
-    // Défilement fluide. Un lien « # » n'a pas encore de destination : il ne fait rien.
+    // Défilement fluide, sauf si le visiteur préfère limiter les animations.
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
     document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
         anchor.addEventListener('click', (event) => {
-            event.preventDefault();
             const id = anchor.getAttribute('href').slice(1);
-            if (!id) return;
-            document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const target = id && document.getElementById(id);
+            if (!target) return;
+
+            event.preventDefault();
+            target.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+            // Le clavier continue à partir de la section choisie.
+            if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+            target.focus({ preventScroll: true });
+            window.history.replaceState(null, '', `#${id}`);
         });
     });
 
-    const hamburger = document.querySelector('.hamburger');
+    const button = document.querySelector('.hamburger');
     const menu = document.querySelector('.nav-menu');
 
-    hamburger.addEventListener('click', () => {
-        hamburger.classList.toggle('active');
-        menu.classList.toggle('active');
-    });
+    const toggle = (open) => {
+        button.classList.toggle('active', open);
+        menu.classList.toggle('active', open);
+        button.setAttribute('aria-expanded', String(open));
+    };
 
-    document.querySelectorAll('.nav-link').forEach((link) => {
-        link.addEventListener('click', () => {
-            hamburger.classList.remove('active');
-            menu.classList.remove('active');
-        });
+    button.addEventListener('click', () => toggle(!menu.classList.contains('active')));
+    document.querySelectorAll('.nav-link').forEach((link) => link.addEventListener('click', () => toggle(false)));
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menu.classList.contains('active')) {
+            toggle(false);
+            button.focus();
+        }
     });
 }

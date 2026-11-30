@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SubscribeRequest;
 use App\Models\NewsletterSubscriber;
+use App\Support\Localization;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 
@@ -19,7 +20,7 @@ class NewsletterController extends Controller
 
         // Même réponse dans tous les cas, pour ne pas révéler qui est abonné.
         return redirect()
-            ->to(strtok(url()->previous(route('home')), '#').'#newsletter')
+            ->to(strtok(url()->previous(app(Localization::class)->homeUrl()), '#').'#newsletter')
             ->with('newsletter_status', true);
     }
 

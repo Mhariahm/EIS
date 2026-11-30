@@ -40,6 +40,54 @@ class Page extends Model implements HasMedia
         'legal-notice' => 'Legal Notice',
     ];
 
+    /** Noms affichés dans l'administration. */
+    public const NAMES = [
+        self::HOME => 'Accueil',
+        self::CALENDAR => 'Calendrier',
+        self::ADMISSIONS => 'Admissions',
+        'privacy' => 'Politique de confidentialité',
+        'terms' => 'Conditions d\'utilisation',
+        'legal-notice' => 'Mentions légales',
+    ];
+
+    /** Noms des textes, pour la liste des traductions manquantes. */
+    public const FIELDS = [
+        'hero_title' => 'titre',
+        'hero_motto' => 'devise',
+        'hero_tagline' => 'phrase d\'accroche',
+        'hero_grades' => 'niveaux',
+        'hero_location' => 'localisation',
+        'about_title' => 'titre de la présentation',
+        'about_body' => 'texte de la présentation',
+        'about_highlights' => 'points forts',
+        'about_image_alt' => 'description de l\'image',
+        'programs_title' => 'titre des programmes',
+        'programs_subtitle' => 'sous-titre des programmes',
+        'news_title' => 'titre des actualités',
+        'news_subtitle' => 'sous-titre des actualités',
+        'contact_title' => 'titre du contact',
+        'contact_subtitle' => 'sous-titre du contact',
+        'map_title' => 'titre de la carte',
+        'map_subtitle' => 'sous-titre de la carte',
+        'cta_title' => 'titre de l\'invitation',
+        'cta_text' => 'texte de l\'invitation',
+        'seo_title' => 'titre pour les moteurs de recherche',
+        'seo_description' => 'description pour les moteurs de recherche',
+        'subtitle' => 'sous-titre',
+        'description' => 'description pour les moteurs de recherche',
+        'footer_title' => 'titre de l\'invitation',
+        'footer_text' => 'texte de l\'invitation',
+        'intro_title' => 'titre de la présentation',
+        'intro_body' => 'texte de la présentation',
+        'image_alt' => 'description de l\'image',
+        'steps_title' => 'titre des étapes',
+        'steps_subtitle' => 'sous-titre des étapes',
+        'classes_title' => 'titre des classes',
+        'classes_subtitle' => 'sous-titre des classes',
+        'requirements_title' => 'titre des conditions',
+        'requirements_subtitle' => 'sous-titre des conditions',
+    ];
+
     protected function casts(): array
     {
         return ['content' => 'array', 'is_published' => 'boolean'];
@@ -59,18 +107,20 @@ class Page extends Model implements HasMedia
         );
     }
 
-    public function text(string $field): ?string
+    public function text(string $field, ?string $locale = null): ?string
     {
-        return $this->translations($field)[app()->getLocale()] ?? null;
+        return $this->translations($field)[$locale ?? app()->getLocale()] ?? null;
     }
 
-    public function safeHtml(string $field): string
+    public function safeHtml(string $field, ?string $locale = null): string
     {
-        return ArticleHtml::clean($this->text($field));
+        return ArticleHtml::clean($this->text($field, $locale));
     }
 
-    public function isPublic(): bool
+    public function isPublic(?string $locale = null): bool
     {
-        return $this->is_published && filled($this->text('title')) && filled(strip_tags($this->safeHtml('body')));
+        return $this->is_published
+            && filled($this->text('title', $locale))
+            && filled(strip_tags($this->safeHtml('body', $locale)));
     }
 }

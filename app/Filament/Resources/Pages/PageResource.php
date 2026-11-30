@@ -69,7 +69,7 @@ class PageResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('key')->label('Page')->formatStateUsing(fn (string $state): string => self::NAMES[$state] ?? $state),
+                TextColumn::make('key')->label('Page')->formatStateUsing(fn (string $state): string => Page::NAMES[$state] ?? $state),
                 IconColumn::make('is_published')->label('Publiée')->boolean(),
                 TextColumn::make('updated_at')->label('Modifiée le')->dateTime('d/m/Y H:i'),
             ])
@@ -87,15 +87,6 @@ class PageResource extends Resource
     }
 
     private const LOCALES = ['en' => 'Anglais', 'fr' => 'Français'];
-
-    private const NAMES = [
-        Page::HOME => 'Accueil',
-        Page::CALENDAR => 'Calendrier',
-        Page::ADMISSIONS => 'Admissions',
-        'privacy' => 'Politique de confidentialité',
-        'terms' => 'Conditions d\'utilisation',
-        'legal-notice' => 'Mentions légales',
-    ];
 
     private const TOOLBAR = [
         ['bold', 'italic', 'link'],

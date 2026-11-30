@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Jobs\SendNewsletterConfirmation;
+use App\Support\Localization;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -115,7 +116,9 @@ class NewsletterSubscriber extends Model
     /** Lien permanent et signé, à ajouter à chaque campagne. */
     public function unsubscribeUrl(): string
     {
-        return url(URL::signedRoute('newsletter.unsubscribe', ['subscriber' => $this->getKey()], absolute: false));
+        $prefix = $this->locale === Localization::DEFAULT || ! array_key_exists($this->locale, Localization::LOCALES) ? '' : $this->locale.'.';
+
+        return url(URL::signedRoute($prefix.'newsletter.unsubscribe', ['subscriber' => $this->getKey()], absolute: false));
     }
 
     /** @param Builder<static> $query */

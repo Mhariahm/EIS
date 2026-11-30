@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enums\ContactCategory;
 use App\Enums\ContactChannel;
 use App\Models\Campus;
+use App\Support\Localization;
 use App\Support\Site;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -29,7 +30,7 @@ class StoreContactMessageRequest extends FormRequest
             'campus' => ['nullable', 'string', Rule::in(app(Site::class)->contactCampuses()->pluck('slug'))],
             'channel' => ['required', 'string', Rule::enum(ContactChannel::class), function (string $attribute, mixed $value, Closure $fail): void {
                 if ($value === ContactChannel::WhatsApp->value && blank($this->campus()?->whatsapp)) {
-                    $fail('WhatsApp is not available for this campus. Please choose email.');
+                    $fail(__('WhatsApp is not available for this campus. Please choose email.'));
                 }
             }],
             'name' => ['required', 'string', 'max:100', $line],
@@ -38,6 +39,21 @@ class StoreContactMessageRequest extends FormRequest
             'category' => ['required', 'string', Rule::enum(ContactCategory::class)],
             'subject' => ['required', 'string', 'max:150', $line],
             'message' => ['required', 'string', 'max:3000'],
+        ];
+    }
+
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return [
+            'campus' => __('campus'),
+            'channel' => __('contact method'),
+            'name' => __('name'),
+            'email' => __('email address'),
+            'phone' => __('phone number'),
+            'category' => __('profile'),
+            'subject' => __('subject'),
+            'message' => __('message'),
         ];
     }
 
@@ -52,6 +68,6 @@ class StoreContactMessageRequest extends FormRequest
 
     protected function getRedirectUrl(): string
     {
-        return route('home').'#contact';
+        return app(Localization::class)->homeUrl().'#contact';
     }
 }

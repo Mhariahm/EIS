@@ -22,7 +22,7 @@ class SubscribeRequest extends FormRequest
     /** @return array<string, string> */
     public function attributes(): array
     {
-        return ['newsletter_email' => 'email address'];
+        return ['newsletter_email' => __('email address')];
     }
 
     protected function prepareForValidation(): void

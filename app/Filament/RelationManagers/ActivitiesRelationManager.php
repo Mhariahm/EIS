@@ -35,6 +35,7 @@ class ActivitiesRelationManager extends RelationManager
         'youtube_id' => 'vidéo',
         'event_starts_at' => 'début',
         'event_ends_at' => 'fin',
+        'event_location' => 'lieu',
         'name' => 'nom',
         'address' => 'adresse',
         'phones' => 'téléphones',

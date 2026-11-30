@@ -29,12 +29,12 @@ enum CalendarEventType: string implements HasLabel
     public function heading(): string
     {
         return match ($this) {
-            self::KeyDate => 'Key Dates',
-            self::Period => 'Teaching Periods',
-            self::Activity => 'School Activities',
-            self::Holiday => 'Celebrations & Holidays',
-            self::Break => 'Breaks & Vacation',
-            self::Exam => 'Examinations',
+            self::KeyDate => __('Key Dates'),
+            self::Period => __('Teaching Periods'),
+            self::Activity => __('School Activities'),
+            self::Holiday => __('Celebrations & Holidays'),
+            self::Break => __('Breaks & Vacation'),
+            self::Exam => __('Examinations'),
         };
     }
 }

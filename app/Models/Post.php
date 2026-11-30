@@ -7,6 +7,8 @@ use App\Enums\PostType;
 use App\Models\Concerns\HasProtectedImages;
 use App\Models\Concerns\LogsChanges;
 use App\Support\ArticleHtml;
+use App\Support\DateRange;
+use App\Support\Localization;
 use App\Support\YouTube;
 use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -20,7 +22,7 @@ use Spatie\Translatable\HasTranslations;
 
 #[Fillable([
     'category_id', 'type', 'slug', 'title', 'excerpt', 'body', 'image_alt',
-    'event_starts_at', 'event_ends_at', 'youtube_id', 'is_featured', 'status', 'published_at',
+    'event_starts_at', 'event_ends_at', 'event_location', 'youtube_id', 'is_featured', 'status', 'published_at',
 ])]
 class Post extends Model implements HasMedia
 {
@@ -30,7 +32,7 @@ class Post extends Model implements HasMedia
     public const COVER = 'cover';
 
     /** @var array<int, string> */
-    public array $translatable = ['title', 'excerpt', 'body', 'image_alt'];
+    public array $translatable = ['title', 'excerpt', 'body', 'image_alt', 'event_location'];
 
     protected $attributes = [
         'status' => 'draft',
@@ -94,6 +96,26 @@ class Post extends Model implements HasMedia
                 ->orWhere(fn (Builder $query) => $query
                     ->whereNotNull("body->{$locale}")
                     ->where("body->{$locale}", '!=', '')));
+
+        if ($locale === Localization::DEFAULT) {
+            return;
+        }
+
+        // Traduction complète : catégorie et textes facultatifs remplis en anglais compris.
+        $query->whereHas('category', fn (Builder $query) => $query
+            ->whereNotNull("name->{$locale}")
+            ->where("name->{$locale}", '!=', ''));
+
+        foreach (['body', 'image_alt', 'event_location'] as $field) {
+            $source = $field.'->'.Localization::DEFAULT;
+
+            $query->where(fn (Builder $query) => $query
+                ->whereNull($source)
+                ->orWhere($source, '')
+                ->orWhere(fn (Builder $query) => $query
+                    ->whereNotNull("{$field}->{$locale}")
+                    ->where("{$field}->{$locale}", '!=', '')));
+        }
     }
 
     public function isScheduled(): bool
@@ -127,11 +149,7 @@ class Post extends Model implements HasMedia
         $start ??= $this->published_at ?? $this->created_at ?? now();
         $end = $this->type === PostType::Event ? $this->event_ends_at : null;
 
-        if ($end === null || $end->isSameDay($start)) {
-            return $start->translatedFormat('F j, Y');
-        }
-
-        return $start->translatedFormat('F j, Y').' – '.$end->translatedFormat('F j, Y');
+        return DateRange::medium($start, $end);
     }
 
     public static function imageCollections(): array

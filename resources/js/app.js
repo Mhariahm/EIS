@@ -1,6 +1,5 @@
 import { initCalendarTabs } from './calendar-tabs';
 import { initContactForm } from './contact-form';
-import { initLanguage } from './language';
 import { initLoadingScreen } from './loading-screen';
 import { initNavigation } from './navigation';
 import { initProgramDialog } from './program-dialog';
@@ -11,5 +10,4 @@ initNavigation();
 initProgramDialog();
 initContactForm();
 initReveal();
-initLanguage();
 initCalendarTabs();

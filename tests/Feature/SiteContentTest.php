@@ -174,21 +174,6 @@ class SiteContentTest extends TestCase
             ->assertDontSee('Hidden author');
     }
 
-    public function test_french_texts_are_available_to_the_language_switcher(): void
-    {
-        $this->seedDemoContent();
-
-        $this->get('/')
-            ->assertSee('data-text-fr="Excellence en Anglais"', false)
-            ->assertSee('data-text-fr="Contacter le Bureau du Directeur"', false);
-
-        // Ces textes ne doivent plus être fixés dans le JavaScript.
-        $this->assertDoesNotMatchRegularExpression(
-            "/'(hero\\.(motto|tagline|grades)|programs\\.|contact\\.(title|subtitle))/",
-            file_get_contents(resource_path('js/translations.js')),
-        );
-    }
-
     public function test_texts_and_structured_data_cannot_inject_code(): void
     {
         $this->seedDemoContent();

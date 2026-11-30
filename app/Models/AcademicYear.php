@@ -72,11 +72,11 @@ class AcademicYear extends Model
      * @param  Builder<AcademicYear>  $query
      */
     #[Scope]
-    protected function visible(Builder $query): void
+    protected function visible(Builder $query, ?string $locale = null): void
     {
         $query->where('is_published', true)
             ->where('is_current', true)
-            ->whereHas('campus', fn (Builder $query) => $query->published());
+            ->whereHas('campus', fn (Builder $query) => $query->published($locale));
     }
 
     public function overlapsAnotherYear(): bool

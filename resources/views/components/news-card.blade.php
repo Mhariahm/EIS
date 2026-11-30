@@ -1,4 +1,4 @@
-@props(['post'])
+@props(['post', 'heading' => 'h2'])
 @php
     $isVideo = $post->videoUrl() !== null;
     $image = $post->coverUrl('card');
@@ -23,7 +23,7 @@
     @elseif ($image)
         <div class="news-image">
             <img src="{{ $image }}" alt="{{ $post->image_alt }}">
-            <div class="news-badge">{{ $post->is_featured ? 'Featured' : ($post->type === App\Enums\PostType::Event ? 'Event' : 'News') }}</div>
+            <div class="news-badge">{{ $post->is_featured ? __('Featured') : ($post->type === App\Enums\PostType::Event ? __('Event') : __('News')) }}</div>
         </div>
     @endif
     <div class="news-content">
@@ -34,8 +34,8 @@
             </span>
             <span class="news-category">{{ $post->category->name }}</span>
         </div>
-        <h4 class="news-title">{{ $post->title }}</h4>
+        <{{ $heading }} class="news-title">{{ $post->title }}</{{ $heading }}>
         <p class="news-excerpt">{{ $post->excerpt }}</p>
-        <a href="{{ route('news.show', $post->slug) }}" class="news-link" aria-label="Learn more: {{ $post->title }}">Learn More <i class="fas fa-arrow-right"></i></a>
+        <a href="{{ lroute('news.show', $post->slug) }}" class="news-link" aria-label="{{ __('Learn more: :title', ['title' => $post->title]) }}">{{ __('Learn More') }} <i class="fas fa-arrow-right"></i></a>
     </div>
 </div>

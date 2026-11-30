@@ -20,8 +20,8 @@ enum HolidayCategory: string implements HasLabel
     public function heading(): string
     {
         return match ($this) {
-            self::Islamic => 'Islamic Holidays',
-            self::National => 'National & Christian Holidays',
+            self::Islamic => __('Islamic Holidays'),
+            self::National => __('National & Christian Holidays'),
         };
     }
 

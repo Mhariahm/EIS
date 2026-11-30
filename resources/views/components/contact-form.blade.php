@@ -15,11 +15,11 @@
 
 @if (session('contact_status'))
     <div class="form-message success" role="status">
-        <p><strong>Thank you. Your message has been saved.</strong></p>
+        <p><strong>{{ __('Thank you. Your message has been saved.') }}</strong></p>
         @if ($whatsAppUrl)
-            <p>To also send it on WhatsApp, open the link below, then press Send in WhatsApp.</p>
+            <p>{{ __('To also send it on WhatsApp, open the link below, then press Send in WhatsApp.') }}</p>
             <a href="{{ $whatsAppUrl }}" target="_blank" rel="noopener noreferrer" class="form-page-button">
-                <i class="fab fa-whatsapp"></i> Open WhatsApp
+                <i class="fab fa-whatsapp"></i> {{ __('Open WhatsApp') }}
             </a>
         @endif
     </div>
@@ -27,7 +27,7 @@
 
 @if ($bag->any())
     <div class="form-message failure" role="alert">
-        <p><strong>Your message has not been sent.</strong> Please check the following:</p>
+        <p><strong>{{ __('Your message has not been sent.') }}</strong> {{ __('Please check the following:') }}</p>
         <ul>
             @foreach ($bag->all() as $error)
                 <li>{{ $error }}</li>
@@ -36,14 +36,14 @@
     </div>
 @endif
 
-<form class="contact-form" id="contact-form" method="POST" action="{{ route('contact.store') }}">
+<form class="contact-form" id="contact-form" data-whatsapp="{{ __('Send via WhatsApp') }}" data-email="{{ __('Send via Email') }}" data-sending="{{ __('Sending...') }}" method="POST" action="{{ lroute('contact.store') }}">
     @csrf
     <x-honeypot />
 
     <div class="form-group communication-method">
         <span class="method-label" id="method-label">
             <i class="fas fa-paper-plane"></i>
-            <span data-translate="contact.method.question">How would you like to send your message?</span>
+            <span>{{ __('How would you like to send your message?') }}</span>
         </span>
         <div class="method-options" role="radiogroup" aria-labelledby="method-label">
             @if ($hasWhatsApp)
@@ -54,9 +54,9 @@
                             <i class="fab fa-whatsapp"></i>
                         </div>
                         <div class="method-content">
-                            <h4 data-translate="contact.method.whatsapp.title">WhatsApp</h4>
-                            <p data-translate="contact.method.whatsapp.description">Instant messaging for immediate response</p>
-                            <span class="method-badge" data-translate="contact.method.whatsapp.badge">Recommended</span>
+                            <strong>WhatsApp</strong>
+                            <p>{{ __('Instant messaging for immediate response') }}</p>
+                            <span class="method-badge">{{ __('Recommended') }}</span>
                         </div>
                     </label>
                 </div>
@@ -68,8 +68,8 @@
                         <i class="fas fa-envelope"></i>
                     </div>
                     <div class="method-content">
-                        <h4 data-translate="contact.method.email.title">Email</h4>
-                        <p data-translate="contact.method.email.description">Traditional email communication</p>
+                        <strong>{{ __('Email') }}</strong>
+                        <p>{{ __('Traditional email communication') }}</p>
                     </div>
                 </label>
             </div>
@@ -80,7 +80,7 @@
         <div class="form-group">
             <label for="campus">
                 <i class="fas fa-school"></i>
-                Campus
+                {{ __('Campus') }}
             </label>
             <select id="campus" name="campus" required>
                 @foreach ($campuses as $campus)
@@ -94,17 +94,17 @@
         <div class="form-group">
             <label for="name">
                 <i class="fas fa-user"></i>
-                <span data-translate="contact.form.name.label">Full Name</span>
+                <span>{{ __('Full Name') }}</span>
             </label>
-            <input type="text" id="name" name="name" value="{{ $old('name') }}" maxlength="100" autocomplete="name" data-translate-placeholder="contact.form.name.placeholder" placeholder="Enter your full name" @class(['error' => $bag->has('name')]) required>
+            <input type="text" id="name" name="name" value="{{ $old('name') }}" maxlength="100" autocomplete="name" placeholder="{{ __('Enter your full name') }}" @class(['error' => $bag->has('name')]) required>
         </div>
 
         <div class="form-group">
             <label for="email">
                 <i class="fas fa-envelope"></i>
-                Email Address
+                {{ __('Email Address') }}
             </label>
-            <input type="email" id="email" name="email" value="{{ $old('email') }}" maxlength="255" autocomplete="email" placeholder="your.email@example.com" @class(['error' => $bag->has('email')]) required>
+            <input type="email" id="email" name="email" value="{{ $old('email') }}" maxlength="255" autocomplete="email" placeholder="{{ __('your.email@example.com') }}" @class(['error' => $bag->has('email')]) required>
         </div>
     </div>
 
@@ -112,7 +112,7 @@
         <div class="form-group">
             <label for="phone">
                 <i class="fas fa-phone"></i>
-                Phone Number
+                {{ __('Phone Number') }}
             </label>
             <input type="tel" id="phone" name="phone" value="{{ $old('phone') }}" maxlength="30" autocomplete="tel" placeholder="+225 XX XX XX XX" @class(['error' => $bag->has('phone')])>
         </div>
@@ -120,10 +120,10 @@
         <div class="form-group">
             <label for="category">
                 <i class="fas fa-users"></i>
-                I am a...
+                {{ __('I am a...') }}
             </label>
             <select id="category" name="category" required>
-                <option value="">Please select</option>
+                <option value="">{{ __('Please select') }}</option>
                 @foreach (ContactCategory::cases() as $category)
                     <option value="{{ $category->value }}" @selected(old('category') === $category->value)>{{ $category->publicLabel() }}</option>
                 @endforeach
@@ -134,29 +134,29 @@
     <div class="form-group">
         <label for="subject">
             <i class="fas fa-tag"></i>
-            Subject
+            {{ __('Subject') }}
         </label>
-        <input type="text" id="subject" name="subject" value="{{ $old('subject') }}" maxlength="150" placeholder="e.g., Admission Inquiry, General Question" @class(['error' => $bag->has('subject')]) required>
+        <input type="text" id="subject" name="subject" value="{{ $old('subject') }}" maxlength="150" placeholder="{{ __('e.g., Admission Inquiry, General Question') }}" @class(['error' => $bag->has('subject')]) required>
     </div>
 
     <div class="form-group">
         <label for="message">
             <i class="fas fa-comment"></i>
-            Message
+            {{ __('Message') }}
         </label>
-        <textarea id="message" name="message" maxlength="3000" placeholder="Please tell us how we can help you..." required>{{ $old('message') }}</textarea>
+        <textarea id="message" name="message" maxlength="3000" placeholder="{{ __('Please tell us how we can help you...') }}" required>{{ $old('message') }}</textarea>
     </div>
 
     <p class="form-privacy">
-        We only use your details to answer your request. They are deleted from this site after {{ $months }} {{ Str::plural('month', $months) }}.
-        Please do not include medical or other sensitive information.
+        {{ trans_choice('We only use your details to answer your request. They are deleted from this site after :count month.|We only use your details to answer your request. They are deleted from this site after :count months.', $months) }}
+        {{ __('Please do not include medical or other sensitive information.') }}
         @if (array_key_exists('privacy', $site->legalPages()))
-            <a href="{{ route('legal', 'privacy') }}">Privacy Policy</a>
+            <a href="{{ lroute('legal', 'privacy') }}">{{ __('Privacy Policy') }}</a>
         @endif
     </p>
 
     <button type="submit" class="submit-btn {{ $channel === 'whatsapp' ? 'whatsapp-btn' : 'email-btn' }}" id="submit-btn">
         <i class="{{ $channel === 'whatsapp' ? 'fab fa-whatsapp' : 'fas fa-envelope' }}" id="submit-icon"></i>
-        <span id="submit-text">{{ $channel === 'whatsapp' ? 'Send via WhatsApp' : 'Send via Email' }}</span>
+        <span id="submit-text">{{ $channel === 'whatsapp' ? __('Send via WhatsApp') : __('Send via Email') }}</span>
     </button>
 </form>

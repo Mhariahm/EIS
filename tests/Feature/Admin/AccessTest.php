@@ -76,6 +76,7 @@ class AccessTest extends TestCase
             '/admin/testimonials/create' => $content,
             '/admin/gallery-albums/create' => $content,
             '/admin/pages' => $content || $school,
+            '/admin/translations' => $content || $school,
             "/admin/pages/{$page}/edit" => $content,
             "/admin/pages/{$schoolPage}/edit" => $content || $school,
             '/admin/contact-messages' => $school,

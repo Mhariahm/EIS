@@ -13,24 +13,8 @@
     loaderLogo="images/logo.png"
     :loaderDelay="300"
     :loaderFade="300"
+    :structuredData="App\Support\StructuredData::school($site, $programs)"
 >
-    <x-slot:seo>
-        <meta name="author" content="{{ $site->name() }}">
-        <meta name="robots" content="index, follow">
-
-        <meta property="og:type" content="website">
-        <meta property="og:url" content="{{ route('home') }}">
-        <meta property="og:title" content="{{ $seoTitle }}">
-        <meta property="og:description" content="{{ $seoDescription }}">
-        <meta property="og:image" content="{{ url($site->logo('images/logo.png')) }}">
-        <meta property="og:site_name" content="{{ $site->name() }}">
-        <meta property="og:locale" content="en_US">
-
-        <meta name="twitter:card" content="summary">
-
-        <x-home-structured-data :site="$site" :description="$seoDescription" :programs="$programs" />
-    </x-slot:seo>
-
             <section class="hero" id="home">
                 <div class="hero-overlay"></div>
                 <div class="hero-content">
@@ -41,9 +25,9 @@
                             @endforeach
                         </h1>
                         <div class="hero-subtitle">
-                            <span class="language-badge" data-translate="hero.languages.english">English</span>
-                            <span class="language-badge" data-translate="hero.languages.french">Français</span>
-                            <span class="language-badge" data-translate="hero.languages.arabic">العربية</span>
+                            <span class="language-badge" lang="en">English</span>
+                            <span class="language-badge" lang="fr">Français</span>
+                            <span class="language-badge" lang="ar" dir="rtl">العربية</span>
                 </div>
                         <p class="hero-description">
                             @if ($page->text('hero_motto')) <x-text tag="strong" :values="$page->translations('hero_motto')" /><br> @endif
@@ -58,19 +42,19 @@
                             @if ($canContact)
                             <a href="#contact" class="cta-btn primary">
                                 <i class="fas fa-graduation-cap"></i>
-                                <span data-translate="hero.cta.apply">Apply Now</span>
+                                <span>{{ __('Apply Now') }}</span>
                             </a>
                             @endif
                             @if ($campus)
                             <a href="#maps" class="cta-btn secondary">
                                 <i class="fas fa-map-marker-alt"></i>
-                                <span data-translate="hero.cta.visit">Schedule Visit</span>
+                                <span>{{ __('Schedule Visit') }}</span>
                             </a>
                             @endif
                             @if ($canContact)
                             <a href="#contact" class="cta-btn outline">
                                 <i class="fas fa-envelope"></i>
-                                <span data-translate="hero.cta.contact">Contact Us</span>
+                                <span>{{ __('Contact Us') }}</span>
                             </a>
                             @endif
                     </div>
@@ -81,7 +65,7 @@
                     <div class="scroll-arrow">
                         <i class="fas fa-chevron-down"></i>
                     </div>
-                    <span data-translate="hero.scroll">Discover More</span>
+                    <span>{{ __('Discover More') }}</span>
                 </div>
             </section>
 
@@ -147,7 +131,7 @@
 
                                 @if ($canContact)
                                     <a href="#contact" class="about-cta">
-                                        Learn More About EIS
+                                        {{ __('Learn More About EIS') }}
                                         <i class="fas fa-arrow-right"></i>
                                     </a>
                                 @endif
@@ -172,7 +156,7 @@
 
                             <div class="testimonial-author">
                                 <div class="author-info">
-                                    <h4 class="author-name">{{ $testimonial->author_name }}</h4>
+                                    <p class="author-name">{{ $testimonial->author_name }}</p>
                                     <x-text tag="p" :values="$testimonial->getTranslations('author_role')" class="author-title" />
                                 </div>
                             </div>
@@ -191,9 +175,9 @@
                     <div class="news-container">
                         <div class="news-header">
                             <div class="news-title">
-                                <h3>Latest Updates</h3>
-                                <a href="{{ route('news.index') }}" class="view-all-link">
-                                    View All Events
+                                <h3>{{ __('Latest Updates') }}</h3>
+                                <a href="{{ lroute('news.index') }}" class="view-all-link">
+                                    {{ __('View All Events') }}
                                     <i class="fas fa-arrow-right"></i>
                                 </a>
                             </div>
@@ -201,7 +185,7 @@
 
                         <div class="news-grid">
                             @foreach ($posts as $post)
-                                <x-news-card :post="$post" />
+                                <x-news-card :post="$post" heading="h4" />
                             @endforeach
                         </div>
                     </div>
@@ -232,7 +216,7 @@
                         @if ($campus->safeMapUrl())
                             <div class="map-wrapper">
                                 <iframe src="{{ $campus->safeMapUrl() }}"
-                                        title="{{ $site->name() }} Location Map"
+                                        title="{{ __(':school location map', ['school' => $site->name()]) }}"
                                         allowfullscreen=""
                                         loading="lazy"
                                         referrerpolicy="no-referrer-when-downgrade">
@@ -247,7 +231,7 @@
                                     <div class="info-item">
                                         <i class="fas fa-map-marker-alt"></i>
                                         <div>
-                                            <strong>Address:</strong>
+                                            <strong>{{ __('Address:') }}</strong>
                                             <span>{{ $item->address }}</span>
                                         </div>
                                     </div>
@@ -255,7 +239,7 @@
                                         <div class="info-item">
                                             <i class="fas fa-phone"></i>
                                             <div>
-                                                <strong>Phone:</strong>
+                                                <strong>{{ __('Phone:') }}</strong>
                                                 <span>{{ implode(' / ', $item->phones) }}</span>
                                             </div>
                                         </div>
@@ -264,7 +248,7 @@
                                         <div class="info-item">
                                             <i class="fas fa-clock"></i>
                                             <div>
-                                                <strong>Office Hours:</strong>
+                                                <strong>{{ __('Office Hours:') }}</strong>
                                                 <span>{{ $item->hours }}</span>
                                             </div>
                                         </div>
@@ -281,7 +265,7 @@
         <x-site-footer
             :ctaTitle="$page->text('cta_title')"
             :ctaText="$page->text('cta_text')"
-            ctaLabel="Schedule a Visit"
+            :ctaLabel="__('Schedule a Visit')"
             ctaIcon="fa-calendar-alt"
         />
     </x-slot:footer>

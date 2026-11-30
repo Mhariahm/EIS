@@ -3,5 +3,5 @@
     <p>{{ $event->description }}</p>
 @endif
 @if ($event->is_tentative)
-    <p><em>Tentative date</em></p>
+    <p><em>{{ __('Tentative date') }}</em></p>
 @endif

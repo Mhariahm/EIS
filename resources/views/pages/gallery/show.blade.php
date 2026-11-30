@@ -1,6 +1,6 @@
 @inject('site', 'App\Support\Site')
-<x-layout :title="$album->title.' - '.$site->name()" :description="$album->title.' - photo album'">
-    <x-page-header :title="$album->title" subtitle="Photo album" breadcrumb="Gallery" />
+<x-layout :title="$album->title.' - '.$site->name()" :description="$album->title.' - '.__('Photo album')">
+    <x-page-header :title="$album->title" :subtitle="__('Photo album')" :breadcrumb="__('Gallery')" />
 
     <section class="news-events-section">
         <div class="gallery-grid">
@@ -16,10 +16,10 @@
             @endforeach
         </div>
         {{ $photos->links('components.pagination') }}
-        <p class="news-empty"><a href="{{ route('gallery.index') }}" class="news-link"><i class="fas fa-arrow-left"></i> All albums</a></p>
+        <p class="news-empty"><a href="{{ lroute('gallery.index') }}" class="news-link"><i class="fas fa-arrow-left"></i> {{ __('All albums') }}</a></p>
     </section>
 
     <x-slot:footer>
-        <x-site-footer ctaTitle="Want to know more about our school?" ctaText="Contact us or schedule a visit" />
+        <x-site-footer :ctaTitle="__('Want to know more about our school?')" :ctaText="__('Contact us or schedule a visit')" />
     </x-slot:footer>
 </x-layout>

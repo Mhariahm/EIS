@@ -26,6 +26,7 @@ return [
         'numeric' => 'Le champ « :attribute » doit être au moins égal à :min.',
         'string' => 'Le champ « :attribute » doit contenir au moins :min caractères.',
     ],
+    'not_regex' => 'Le format du champ « :attribute » n\'est pas valide.',
     'numeric' => 'Le champ « :attribute » doit être un nombre.',
     'regex' => 'Le format du champ « :attribute » n\'est pas valide.',
     'required' => 'Le champ « :attribute » est obligatoire.',

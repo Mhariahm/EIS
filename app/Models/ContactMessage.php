@@ -93,13 +93,13 @@ class ContactMessage extends Model
         }
 
         $text = implode("\n", array_filter([
-            'New message from the '.app(Site::class)->name().' website',
-            "Name: {$this->name}",
-            "Email: {$this->email}",
-            filled($this->phone) ? "Phone: {$this->phone}" : null,
-            'I am a: '.$this->category->publicLabel(),
-            "Subject: {$this->subject}",
-            "Message:\n{$this->message}",
+            __('New message from the :school website', ['school' => app(Site::class)->name()]),
+            __('Name: :value', ['value' => $this->name]),
+            __('Email: :value', ['value' => $this->email]),
+            filled($this->phone) ? __('Phone: :value', ['value' => $this->phone]) : null,
+            __('I am: :value', ['value' => $this->category->publicLabel()]),
+            __('Subject: :value', ['value' => $this->subject]),
+            __('Message:')."\n".$this->message,
         ]));
 
         return "https://wa.me/{$number}?text=".rawurlencode($text);

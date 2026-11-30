@@ -3,21 +3,21 @@
 
     $steps = $items->get(Type::Step->value, collect());
     $requirements = [
-        ['Required Documents', 'fa-id-card', $items->get(Type::Document->value, collect())],
-        ['Next Steps', 'fa-info-circle', $items->get(Type::NextStep->value, collect())],
+        [__('Required Documents'), 'fa-id-card', $items->get(Type::Document->value, collect())],
+        [__('Next Steps'), 'fa-info-circle', $items->get(Type::NextStep->value, collect())],
     ];
     $hasRequirements = $items->has(Type::Document->value) || $items->has(Type::NextStep->value);
     $image = $page->imageUrl(App\Models\Page::ADMISSIONS_IMAGE, 'large');
     $hasIntro = filled($page->text('intro_title')) || filled($page->text('intro_body'));
 @endphp
 <x-layout
-    :title="'Admissions'.($campus && $campuses->count() > 1 ? ' - '.$campus->name : '').' - '.$site->name()"
-    :description="$page->text('description') ?? 'Admissions - '.$site->name()"
+    :title="__('Admissions').($campus && $campuses->count() > 1 ? ' - '.$campus->name : '').' - '.$site->name()"
+    :description="$page->text('description') ?? __('Admissions').' - '.$site->name()"
 >
     <x-page-header
-        title="Admissions"
+        :title="__('Admissions')"
         :subtitle="$page->text('subtitle')"
-        breadcrumb="Admissions"
+        :breadcrumb="__('Admissions')"
     />
 
     <x-campus-selector :campuses="$campuses" :campus="$campus" route="admissions" />
@@ -56,7 +56,7 @@
         <section class="application-process">
             <div class="container">
                 <div class="section-header">
-                    <h2 class="section-title">{{ $page->text('steps_title') ?? 'Application Process' }}</h2>
+                    <h2 class="section-title">{{ $page->text('steps_title') ?? __('Application Process') }}</h2>
                     <x-text tag="p" :values="$page->translations('steps_subtitle')" class="section-subtitle" />
                 </div>
 
@@ -88,7 +88,7 @@
         <section class="grade-levels">
             <div class="container">
                 <div class="section-header">
-                    <h2 class="section-title">{{ $page->text('classes_title') ?? 'Available Classes' }}</h2>
+                    <h2 class="section-title">{{ $page->text('classes_title') ?? __('Available Classes') }}</h2>
                     <x-text tag="p" :values="$page->translations('classes_subtitle')" class="section-subtitle" />
                 </div>
 
@@ -116,7 +116,7 @@
         <section class="admission-requirements">
             <div class="container">
                 <div class="section-header">
-                    <h2 class="section-title">{{ $page->text('requirements_title') ?? 'Admission Requirements' }}</h2>
+                    <h2 class="section-title">{{ $page->text('requirements_title') ?? __('Admission Requirements') }}</h2>
                     <x-text tag="p" :values="$page->translations('requirements_subtitle')" class="section-subtitle" />
                 </div>
 
@@ -143,7 +143,7 @@
 
     @if (! $hasIntro && $items->isEmpty() && $grades->isEmpty())
         <section class="admission-overview">
-            <p class="news-empty">Admission information will be available soon.</p>
+            <p class="news-empty">{{ __('Admission information will be available soon.') }}</p>
         </section>
     @endif
 
@@ -151,7 +151,7 @@
         <x-site-footer
             :ctaTitle="$page->text('footer_title')"
             :ctaText="$page->text('footer_text')"
-            ctaLabel="Contact Admissions"
+            :ctaLabel="__('Contact Admissions')"
             :admissions="true"
         />
     </x-slot:footer>

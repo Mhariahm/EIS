@@ -72,7 +72,7 @@ class ContentFormTest extends TestCase
 
         $this->get('/')
             ->assertSee('A new motto')
-            ->assertSee('data-text-fr="Une nouvelle devise"', false)
+            ->assertDontSee('Une nouvelle devise')
             ->assertSee('--hero-image: url(', false);
     }
 

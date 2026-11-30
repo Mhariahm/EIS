@@ -168,7 +168,7 @@ Les champs marqués 🌐 sont traduisibles (JSON par langue) **dès la première
 | `stats` | label 🌐, value, position, is_published | Chiffres clés |
 | `testimonials` | quote 🌐, author_name, author_role 🌐, position, is_published | Témoignages |
 | `news_categories` | name 🌐, slug | Filtre des actualités |
-| `posts` | category_id, author_id, type (`news`, `event`, `video`), slug, title 🌐, excerpt 🌐, body 🌐, image_alt 🌐, event_starts_at, event_ends_at, youtube_id, is_featured, status, published_at | Actualités, événements et vidéos |
+| `posts` | category_id, author_id, type (`news`, `event`, `video`), slug, title 🌐, excerpt 🌐, body 🌐, image_alt 🌐, event_starts_at, event_ends_at, event_location 🌐, youtube_id, is_featured, status, published_at | Actualités, événements et vidéos |
 | `gallery_albums` | slug, title 🌐, position, is_published | Albums de la galerie |
 | `gallery_photos` | album_id, alt 🌐, caption 🌐, position | Photos de la galerie ; fichiers dans `media` |
 | `academic_years` | campus_id, label, starts_on, ends_on, is_confirmed, is_current, is_published | Calendrier par campus |
@@ -215,7 +215,7 @@ Il n'y a pas d'inscription publique : l'administrateur crée les comptes. La dou
 
 - L'anglais reste la langue par défaut, sans préfixe. Les slugs sont communs à toutes les langues dans la première version.
 - L'arabe (`/ar`) n'ouvrira qu'avec des traductions relues et un affichage de droite à gauche testé.
-- Une page ou un article n'est accessible et indexable dans une langue que si sa traduction est complète. Le site n'affiche pas d'anglais sous une adresse française.
+- Une page ou un article n'est accessible et indexable dans une langue que si sa traduction est complète. Le site n'affiche pas d'anglais sous une adresse française. Sinon, l'adresse française répond 404 et n'apparaît ni dans les menus, ni dans `hreflang`, ni dans le sitemap.
 - Les balises canonical, `hreflang` et Open Graph, les données structurées et le sitemap sont générés à partir des contenus publiés.
 
 ## 6. Plan de réalisation
@@ -258,7 +258,7 @@ Les durées sont indicatives, pour **un développeur Laravel expérimenté à te
 - [x] Regrouper le JavaScript, corriger l'erreur due aux liens `#` (T5) et celle du script des admissions. Compiler les fichiers avec Vite.
 - [x] Ajouter les routes du site et les redirections 301 des pages converties.
 - [x] Écrire l'intégration continue : Pint, tests et compilation Vite, avec MySQL.
-- [ ] Vérifier sa première exécution sur GitHub. Ses étapes ont été vérifiées sur ce poste avec PHP 8.4 et une instance temporaire de MySQL 8.4.13.
+- [ ] Vérifier sa première exécution sur GitHub. Toutes ses étapes réussissent en local (code de sortie 0) avec PHP 8.4 et MySQL 8.4.13, depuis la correction décrite au lot 6.
 
 Les 5 images utilisées sont dans `public/images/`, sans doublon. Les sessions sont en fichiers : les pages publiques fonctionnent donc sans base de données. Ce choix sera revu au lot 2.
 
@@ -275,7 +275,7 @@ Ce premier module va de la base de données à l'affichage public. Il sert à va
 - [x] Afficher les dernières actualités sur l'accueil, et créer la liste paginée et la page de détail.
 - [x] Ajouter un aperçu des brouillons réservé aux utilisateurs autorisés.
 - [ ] Faire publier un article par un membre de l'équipe, sans aide.
-- [ ] Vérifier l'intégration continue sur GitHub. Ses étapes passent en local avec PHP 8.4 et MySQL 8.4.13.
+- [ ] Vérifier l'intégration continue sur GitHub. Toutes ses étapes réussissent en local (code de sortie 0) avec PHP 8.4 et MySQL 8.4.13, depuis la correction décrite au lot 6.
 
 **Choix faits pendant le lot**
 
@@ -301,7 +301,7 @@ Ce premier module va de la base de données à l'affichage public. Il sert à va
 - [x] Faire pointer « Gallery » vers la vraie galerie.
 - [x] Créer des seeders que l'on peut relancer sans doublon ni perte : structure vide partout, contenus actuels en local uniquement.
 - [ ] Faire valider les contenus par l'école, puis les saisir ou les importer en production.
-- [ ] Vérifier l'intégration continue sur GitHub. Ses étapes passent en local avec PHP 8.4 et MySQL 8.4.13.
+- [ ] Vérifier l'intégration continue sur GitHub. Toutes ses étapes réussissent en local (code de sortie 0) avec PHP 8.4 et MySQL 8.4.13, depuis la correction décrite au lot 6.
 
 **Choix faits pendant le lot**
 
@@ -330,7 +330,7 @@ Ce premier module va de la base de données à l'affichage public. Il sert à va
 - [x] Créer les classes, les étapes et les documents d'admission par campus, et rendre modifiables les textes et l'image des deux pages.
 - [ ] Saisir le calendrier 2026-2027 fourni par l'école (C7). **Il n'a pas encore été reçu.**
 - [ ] Faire préparer et publier une année par le secrétariat, sans aide.
-- [ ] Vérifier l'intégration continue sur GitHub. Ses étapes passent en local avec PHP 8.4 et MySQL 8.4.13.
+- [ ] Vérifier l'intégration continue sur GitHub. Toutes ses étapes réussissent en local (code de sortie 0) avec PHP 8.4 et MySQL 8.4.13, depuis la correction décrite au lot 6.
 
 **Choix faits pendant le lot**
 
@@ -363,11 +363,11 @@ Les frais et le formulaire d'inscription en ligne **restent désactivés**. Le f
 - [ ] Choisir et configurer le service d'e-mail, puis vérifier la réception avec `php artisan eis:test-mail ADRESSE`.
 - [ ] Indiquer l'adresse de réception dans les réglages, et vérifier que quelqu'un la consulte.
 - [ ] **Faire confirmer la durée de conservation** (12 mois par défaut, `MESSAGE_RETENTION_MONTHS`) et les textes sur les données personnelles, puis publier la politique de confidentialité (décision 6).
-- [ ] Vérifier l'intégration continue sur GitHub. Ses étapes passent en local avec PHP 8.4 et MySQL 8.4.13.
+- [ ] Vérifier l'intégration continue sur GitHub. Toutes ses étapes réussissent en local (code de sortie 0) avec PHP 8.4 et MySQL 8.4.13, depuis la correction décrite au lot 6.
 
 **Choix faits pendant le lot**
 
-- Les formulaires fonctionnent sans JavaScript. S'il y a plusieurs campus, le visiteur choisit le sien.
+- Les formulaires s'envoient sans JavaScript, mais jusqu'au lot 6 l'écran de chargement les cachait dans ce cas. S'il y a plusieurs campus, le visiteur choisit le sien.
 - Les alertes vont à l'adresse des réglages, sinon à celle du campus choisi, sinon à celle du campus principal. Les e-mails sont en texte simple.
 - Limites par adresse IP : 5 messages en 10 minutes et 30 par jour, et 5 inscriptions en 10 minutes. La newsletter est aussi limitée à 3 demandes par heure pour une même adresse e-mail. Les adresses IP ne sont pas enregistrées avec les messages.
 - Le texte d'un message ne peut pas être modifié. L'historique enregistre seulement le statut et la personne responsable, sans texte ni coordonnées.
@@ -388,11 +388,36 @@ Les frais et le formulaire d'inscription en ligne **restent désactivés**. Le f
 
 ### Lot 6 : français et SEO
 
-- [ ] Reprendre les traductions existantes : les libellés d'interface dans `lang/`, les contenus en base.
-- [ ] Ajouter les adresses `/fr`, un sélecteur qui garde la page en cours et un indicateur des traductions manquantes dans l'administration.
-- [ ] Faire saisir et relire les textes français par l'école.
-- [ ] Générer les balises SEO, les données structurées de l'école, des articles et des événements, le sitemap et `robots.txt`.
-- [ ] Vérifier les titres, les contrastes, la navigation au clavier et le focus dans les fenêtres modales.
+- [x] Reprendre les traductions existantes : les libellés d'interface dans `lang/`, les contenus en base.
+- [x] Ajouter les adresses `/fr`, un sélecteur qui garde la page en cours et un indicateur des traductions manquantes dans l'administration (écran **Traductions**).
+- [ ] Faire saisir et relire les textes français par l'école. **D'ici là, toutes les pages françaises répondent 404.**
+- [ ] Faire relire par l'école les libellés de l'interface (`lang/fr.json`) : ils ont été écrits pendant le développement.
+- [x] Générer les balises SEO, les données structurées de l'école, des articles et des événements, le sitemap et `robots.txt`.
+- [x] Vérifier les titres, les contrastes, la navigation au clavier et le focus dans les fenêtres modales.
+- [ ] Vérifier l'intégration continue sur GitHub. Toutes ses étapes réussissent en local (code de sortie 0) avec PHP 8.4 et MySQL 8.4.13.
+- [x] **Corriger l'intégration continue des lots 1 à 5.** Les tests passaient, mais deux avertissements PHPUnit faisaient échouer la commande. La correction a été faite sur le lot 1, puis fusionnée de lot en lot jusqu'au lot 5. Les cinq branches ont été poussées.
+
+**Choix faits pendant le lot**
+
+- L'accueil et les textes communs (dont les campus et le pied de page) doivent être complets en français avant l'ouverture des autres pages. Ensuite, le calendrier, les admissions, chaque article, chaque album et chaque page légale s'ouvrent séparément. Un texte vide en anglais n'est pas exigé en français, sauf le titre de l'accueil.
+- Dès qu'un texte exigé manque, la page concernée se ferme ; si c'est un texte de l'accueil ou un texte commun, tout le site français se ferme. **Ajouter un programme ou un campus publié sans sa traduction ferme donc le site français.** Les formulaires `/fr` restent utilisables pour ne perdre aucun message.
+- Le contrôle repère les textes absents, pas les mauvaises traductions : la relecture reste nécessaire.
+- Le choix de langue n'apparaît que si la page existe dans les deux langues. Il garde la page et le campus. Les e-mails de la newsletter utilisent la langue de l'inscription.
+- L'administration reste en français et affiche le texte anglais quand la traduction manque.
+- Un événement n'est signalé comme tel aux moteurs de recherche que si sa date **et son lieu** sont affichés. Le champ « Lieu » (`event_location`) a été ajouté. Seuls les jours sont transmis, car les heures ne sont pas affichées.
+- Les listes filtrées et les pages vides ne sont pas indexées. Les pages 2 et suivantes n'ont pas de `hreflang`, car leur contenu peut différer d'une langue à l'autre.
+- L'indexation n'est active qu'en production (`SITE_INDEXABLE` permet de la forcer ou de la bloquer). Bloquer les robots **ne protège pas** une préproduction : il faut aussi un mot de passe.
+- En production, les liens utilisent toujours `APP_URL`, jamais l'adresse envoyée par le visiteur.
+- Accessibilité : lien d'évitement, focus visible sur tous les fonds, menu et onglets utilisables au clavier, focus gardé puis rendu par la fenêtre des programmes, et animations réduites si le visiteur le demande. Les niveaux de titres se suivent.
+- Le site est lisible sans JavaScript. Avant, l'écran de chargement recouvrait toute la page.
+- **Couleurs modifiées pour atteindre un contraste de 4,5 :** boutons d'envoi, lien actif du menu, en-tête des pages intérieures, chiffres clés et textes semi-transparents. Les captures de référence du lot 0 ne sont pas remplacées.
+
+**À traiter avant la mise en ligne**
+
+- Vérifier que `APP_URL` est l'adresse publique exacte, en `https`, et que `/robots.txt` et `/sitemap.xml` arrivent bien à Laravel sur l'hébergement.
+- Tester les pages avec l'outil de résultats enrichis de Google, puis envoyer le sitemap dans la Search Console. En local, seules la structure et la correspondance avec la page ont été vérifiées.
+- Faire un essai avec un lecteur d'écran. Le contraste des textes placés sur des photos a été contrôlé à l'œil : le revérifier si l'école change ces photos.
+- Faire valider par l'école les nouvelles couleurs et la page d'accueil en français.
 
 **Terminé quand :** chaque page publiée en français est complète, les liens `hreflang` sont réciproques, et les données structurées sont valides et correspondent au contenu visible.
 
@@ -447,12 +472,14 @@ Sans autre choix, la recommandation s'applique. **Les conditions de l'offre d'h�
 
 ## 9. Prochaine étape
 
-Le code des **lots 1 à 5** est prêt. Il faut maintenant :
+Le code des **lots 1 à 6** est prêt. Il faut maintenant :
 
-- **faire passer l'intégration continue des cinq lots sur GitHub** ;
+- **faire passer l'intégration continue des six lots sur GitHub** ;
 - choisir le service d'e-mail, l'adresse de réception et la durée de conservation, et préparer la politique de confidentialité ;
 - obtenir le calendrier 2026-2027 de chaque campus et les réponses au [questionnaire](questions-ecole.md) ;
+- faire saisir et relire les textes français, en suivant l'écran **Traductions**, et relire les libellés de l'interface ;
+- faire valider les couleurs modifiées pour le contraste ;
 - faire tester l'administration par l'équipe ;
 - vérifier l'offre mutualisée et choisir les contenus de `main` à reprendre.
 
-Pour le lot 6, l'école doit fournir ou relire les textes français.
+Le lot 7 demande une offre d'hébergement vérifiée. Les textes français peuvent arriver plus tard : le site peut ouvrir en anglais seulement, si l'école accepte de modifier la décision 4.

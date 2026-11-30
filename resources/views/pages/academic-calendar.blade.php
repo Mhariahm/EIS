@@ -3,7 +3,7 @@
     use App\Enums\HolidayCategory;
     use App\Support\DateRange;
 
-    $title = trim('Academic Calendar '.$year?->label);
+    $title = trim(__('Academic Calendar').' '.$year?->label);
     $keyDates = $events->get(Type::KeyDate->value, collect());
     $holidays = $events->get(Type::Holiday->value, collect())->groupBy(fn ($event) => $event->category?->value);
     $breaks = $events->get(Type::Break->value, collect());
@@ -18,14 +18,14 @@
     <x-page-header
         :title="$title"
         :subtitle="$page->text('subtitle')"
-        breadcrumb="Academic Calendar"
+        :breadcrumb="__('Academic Calendar')"
     />
 
     <x-campus-selector :campuses="$campuses" :campus="$campus" route="academic-calendar" />
 
     @if (! $year)
         <section class="calendar-content">
-            <p class="news-empty">The academic calendar will be available soon.</p>
+            <p class="news-empty">{{ __('The academic calendar will be available soon.') }}</p>
         </section>
     @else
         <section class="calendar-navigation">
@@ -33,22 +33,22 @@
                 <div class="calendar-tabs">
                     <button class="tab-btn active" data-tab="academic-year">
                         <i class="fas fa-calendar-alt"></i>
-                        Academic Year
+                        {{ __('Academic Year') }}
                     </button>
                     <button class="tab-btn" data-tab="semester-dates">
                         <i class="fas fa-graduation-cap"></i>
-                        Term Dates
+                        {{ __('Term Dates') }}
                     </button>
                     @if ($hasHolidays)
                         <button class="tab-btn" data-tab="holidays">
                             <i class="fas fa-star"></i>
-                            Holidays & Breaks
+                            {{ __('Holidays & Breaks') }}
                         </button>
                     @endif
                     @if ($exams->isNotEmpty())
                         <button class="tab-btn" data-tab="exams">
                             <i class="fas fa-clipboard-check"></i>
-                            Exam Schedule
+                            {{ __('Exam Schedule') }}
                         </button>
                     @endif
                 </div>
@@ -60,32 +60,32 @@
                 <div class="calendar-grid">
                     <div class="calendar-card">
                         <div class="calendar-header">
-                            <h3>{{ $year->label }} Academic Year</h3>
+                            <h2>{{ __(':year Academic Year', ['year' => $year->label]) }}</h2>
                             @if (today()->between($year->starts_on, $year->ends_on))
-                                <div class="academic-year-badge">Current Year</div>
+                                <div class="academic-year-badge">{{ __('Current Year') }}</div>
                             @elseif ($year->ends_on->isPast())
-                                <div class="academic-year-badge">Past Year</div>
+                                <div class="academic-year-badge">{{ __('Past Year') }}</div>
                             @endif
                         </div>
                         <div class="calendar-body">
                             <div class="year-overview">
                                 <div class="year-stat">
                                     <div class="stat-number">{{ $terms->count() }}</div>
-                                    <div class="stat-label">{{ Str::plural('Term', $terms->count()) }}</div>
+                                    <div class="stat-label">{{ trans_choice('Term|Terms', $terms->count()) }}</div>
                                 </div>
                                 <div class="year-stat">
                                     <div class="stat-number">{{ $year->starts_on->format('Y') }}</div>
-                                    <div class="stat-label">Start Year</div>
+                                    <div class="stat-label">{{ __('Start Year') }}</div>
                                 </div>
                                 <div class="year-stat">
                                     <div class="stat-number">{{ $year->ends_on->format('Y') }}</div>
-                                    <div class="stat-label">End Year</div>
+                                    <div class="stat-label">{{ __('End Year') }}</div>
                                 </div>
                             </div>
 
                             @if ($keyDates->isNotEmpty())
                                 <div class="key-dates">
-                                    <h4>Key Dates</h4>
+                                    <h3>{{ __('Key Dates') }}</h3>
                                     @foreach ($keyDates as $event)
                                         <div class="date-item">
                                             <div class="date-info">
@@ -114,7 +114,7 @@
                         <div class="semester-card">
                             <div class="semester-header">
                                 <h3>{{ $term->name }}</h3>
-                                <span class="semester-duration">{{ DateRange::long($term->starts_on, $term->ends_on) }} ({{ $term->weeks() }} {{ Str::plural('week', $term->weeks()) }})</span>
+                                <span class="semester-duration">{{ DateRange::long($term->starts_on, $term->ends_on) }} ({{ trans_choice(':count week|:count weeks', $term->weeks()) }})</span>
                             </div>
                             <div class="semester-body">
                                 <div class="term-schedule">
@@ -151,7 +151,7 @@
                             @endif
                         @endforeach
                         @if ($breaks->isNotEmpty())
-                            <x-calendar-list title="School Breaks" icon="fa-calendar-week" :events="$breaks" />
+                            <x-calendar-list :title="__('School Breaks')" icon="fa-calendar-week" :events="$breaks" />
                         @endif
                     </div>
                 </div>
@@ -162,7 +162,7 @@
             <section class="calendar-content" id="exams" style="display: none;">
                 <div class="container">
                     <div class="holidays-grid">
-                        <x-calendar-list title="Exam Schedule" icon="fa-clipboard-check" :events="$exams" />
+                        <x-calendar-list :title="__('Exam Schedule')" icon="fa-clipboard-check" :events="$exams" />
                     </div>
                 </div>
             </section>

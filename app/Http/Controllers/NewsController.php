@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Middleware\SetLocale;
 use App\Models\NewsCategory;
 use App\Models\Post;
+use App\Support\Localization;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -43,7 +45,7 @@ class NewsController extends Controller
     public function preview(Request $request, Post $post): Response
     {
         $locale = $request->query('locale');
-        app()->setLocale(in_array($locale, ['en', 'fr'], true) ? $locale : 'en');
+        SetLocale::use(is_string($locale) && array_key_exists($locale, Localization::LOCALES) ? $locale : Localization::DEFAULT);
 
         return response()
             ->view('pages.news.show', ['post' => $post->load(['category', 'media']), 'isPreview' => true])

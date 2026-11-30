@@ -1,17 +1,17 @@
 @if ($paginator->hasPages())
-    <nav class="news-pagination" aria-label="Pagination">
+    <nav class="news-pagination" aria-label="{{ __('Page navigation') }}">
         @if ($paginator->onFirstPage())
-            <span aria-disabled="true">Previous</span>
+            <span aria-disabled="true">{{ __('Previous') }}</span>
         @else
-            <a href="{{ $paginator->previousPageUrl() }}" rel="prev">Previous</a>
+            <a href="{{ $paginator->previousPageUrl() }}" rel="prev">{{ __('Previous') }}</a>
         @endif
 
-        <span aria-current="page">Page {{ $paginator->currentPage() }} of {{ $paginator->lastPage() }}</span>
+        <span aria-current="page">{{ __('Page :current of :last', ['current' => $paginator->currentPage(), 'last' => $paginator->lastPage()]) }}</span>
 
         @if ($paginator->hasMorePages())
-            <a href="{{ $paginator->nextPageUrl() }}" rel="next">Next</a>
+            <a href="{{ $paginator->nextPageUrl() }}" rel="next">{{ __('Next') }}</a>
         @else
-            <span aria-disabled="true">Next</span>
+            <span aria-disabled="true">{{ __('Next') }}</span>
         @endif
     </nav>
 @endif

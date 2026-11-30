@@ -25,10 +25,10 @@ enum ContactCategory: string implements HasLabel
     public function publicLabel(): string
     {
         return match ($this) {
-            self::Parent => 'Parent',
-            self::Student => 'Future Student',
-            self::Partner => 'Partner',
-            self::Other => 'Other',
+            self::Parent => __('Parent'),
+            self::Student => __('Future Student'),
+            self::Partner => __('Partner'),
+            self::Other => __('Other'),
         };
     }
 }

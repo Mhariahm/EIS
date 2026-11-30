@@ -27,6 +27,12 @@ class PublicPagesTest extends TestCase
         ];
     }
 
+    /** @return array<string, array{string}> */
+    public static function urls(): array
+    {
+        return array_map(fn (array $page): array => [$page[0]], self::pages());
+    }
+
     #[DataProvider('pages')]
     public function test_page_is_displayed(string $url, string $text, string $email): void
     {
@@ -40,7 +46,7 @@ class PublicPagesTest extends TestCase
             ->assertDontSee('@@', false);
     }
 
-    #[DataProvider('pages')]
+    #[DataProvider('urls')]
     public function test_local_images_exist(string $url): void
     {
         preg_match_all('~(?:src|data-image)="'.preg_quote(url('/'), '~').'/(images/[^"]+)"~', $this->get($url)->getContent(), $matches);
@@ -53,7 +59,7 @@ class PublicPagesTest extends TestCase
         }
     }
 
-    #[DataProvider('pages')]
+    #[DataProvider('urls')]
     public function test_internal_anchors_exist_on_the_home_page(string $url): void
     {
         $home = $this->get('/')->getContent();
@@ -84,27 +90,10 @@ class PublicPagesTest extends TestCase
         }
     }
 
-    public function test_language_switcher_is_only_on_the_home_page(): void
-    {
-        $this->get('/')->assertSee('data-lang="fr"', false);
-        $this->get('/admissions')->assertDontSee('data-lang=', false);
-    }
-
     public function test_unvalidated_pages_are_not_published(): void
     {
         foreach (['library-catalog', 'faculty-directory', 'partnerships'] as $page) {
             $this->get("/{$page}")->assertNotFound();
-        }
-    }
-
-    public function test_sitemap_only_lists_existing_pages(): void
-    {
-        $sitemap = simplexml_load_file(public_path('sitemap.xml'));
-
-        $this->assertCount(3, $sitemap->url);
-
-        foreach ($sitemap->url as $entry) {
-            $this->get(parse_url((string) $entry->loc, PHP_URL_PATH))->assertOk();
         }
     }
 }

@@ -1,51 +1,60 @@
+import { trapFocus } from './focus';
+
 export function initProgramDialog() {
-    if (!document.getElementById('popup')) return;
+    const popup = document.getElementById('popup');
+    if (!popup) return;
 
-    const programCards = document.querySelectorAll('.program-card');
-                const popup = document.getElementById('popup');
-                const popupClose = document.querySelector('.popup-close');
-                const popupTitle = document.querySelector('.popup-title');
-                const popupDescription = document.querySelector('.popup-description');
-                const popupImage = document.querySelector('.program-popup-img');
+    const title = popup.querySelector('.popup-title');
+    const description = popup.querySelector('.popup-description');
+    const image = popup.querySelector('.program-popup-img');
+    const closeButton = popup.querySelector('.popup-close');
+    const background = [...document.body.children].filter((element) => element !== popup);
+    let opener = null;
 
-                programCards.forEach(card => {
-                    card.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                this.click();
+    const isOpen = () => popup.classList.contains('active');
+
+    const open = (card) => {
+        const { title: heading, description: text, image: source } = card.querySelector('.program-details').dataset;
+        title.textContent = heading;
+        description.textContent = text;
+        image.hidden = !source;
+        if (source) image.src = source;
+
+        opener = card;
+        popup.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        // Le reste de la page n'est plus accessible au clavier ni aux lecteurs d'écran.
+        background.forEach((element) => { element.inert = true; });
+        closeButton.focus();
+    };
+
+    const close = (restoreFocus = true) => {
+        if (!isOpen()) return;
+        popup.classList.remove('active');
+        document.body.style.overflow = '';
+        background.forEach((element) => { element.inert = false; });
+        if (restoreFocus) opener?.focus();
+        opener = null;
+    };
+
+    document.querySelectorAll('.program-card').forEach((card) => {
+        card.addEventListener('click', () => open(card));
+        card.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                open(card);
             }
         });
+    });
 
-        card.addEventListener('click', function() {
-                        const details = this.querySelector('.program-details');
-                        const title = details.getAttribute('data-title');
-                        const description = details.getAttribute('data-description');
-                        const image = details.getAttribute('data-image');
+    closeButton.addEventListener('click', () => close());
+    popup.querySelector('.popup-backdrop').addEventListener('click', () => close());
+    // Phase de capture : la page doit être réactivée avant le défilement vers le contact.
+    popup.querySelector('.popup-cta')?.addEventListener('click', () => close(false), { capture: true });
 
-                    popupTitle.textContent = title;
-                        popupDescription.textContent = description;
-                        popupImage.hidden = !image;
-        if (image) popupImage.src = image;
-                        popupImage.alt = title;
-
-                        popup.classList.add('active');
-                        document.body.style.overflow = 'hidden';
-                  });
-                });
-
-                // Close popup
-                function closePopup() {
-                    popup.classList.remove('active');
-                    document.body.style.overflow = 'auto';
-                }
-
-                popupClose.addEventListener('click', closePopup);
-                document.querySelector('.popup-backdrop').addEventListener('click', closePopup);
-
-                // Close popup with Escape key
-                document.addEventListener('keydown', function(e) {
-                    if (e.key === 'Escape' && popup.classList.contains('active')) {
-                        closePopup();
-                    }
-                });
+    document.addEventListener('keydown', (event) => {
+        if (!isOpen()) return;
+        if (event.key === 'Escape') close();
+        else trapFocus(popup, event);
+    });
 }
