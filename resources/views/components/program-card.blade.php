@@ -1,25 +1,29 @@
-@props(['program', 'title', 'excerpt', 'features', 'image', 'imageAlt', 'icon', 'popupTitle', 'description'])
-<div class="program-card" data-program="{{ $program }}">
-    <div class="program-image">
-        <img src="{{ asset($image) }}" alt="{{ $imageAlt }}">
-        <div class="program-overlay">
-            <div class="program-icon">
-                <i class="fas {{ $icon }}"></i>
+@props(['program'])
+{{-- Copie non recadrée : le CSS choisit le cadrage, différent sur mobile. --}}
+@php($image = $program->imageUrl(App\Models\Program::IMAGE, 'large'))
+<div class="program-card" data-program="{{ $program->slug }}" role="button" tabindex="0">
+    @if ($image)
+        <div class="program-image">
+            <img src="{{ $image }}" alt="{{ $program->image_alt }}">
+            <div class="program-overlay">
+                <div class="program-icon">
+                    <i class="fas {{ $program->icon }}"></i>
+                </div>
             </div>
         </div>
-    </div>
+    @endif
     <div class="program-content">
-        <h3 class="program-title" data-translate="programs.{{ $program }}.title">{{ $title }}</h3>
-        <p class="program-description" data-translate="programs.{{ $program }}.description">{{ $excerpt }}</p>
+        <x-text tag="h3" :values="$program->getTranslations('title')" class="program-title" />
+        <x-text tag="p" :values="$program->getTranslations('excerpt')" class="program-description" />
         <div class="program-features">
-            @foreach ($features as $feature)
-                <span class="feature-tag" data-translate="programs.{{ $program }}.feature{{ $loop->iteration }}">{{ $feature }}</span>
+            @foreach ((array) $program->features as $index => $feature)
+                <x-text :values="['en' => $program->getTranslation('features', 'en', false)[$index] ?? null, 'fr' => $program->getTranslation('features', 'fr', false)[$index] ?? null]" class="feature-tag" />
             @endforeach
         </div>
     </div>
     <div class="program-details"
-         data-title="{{ $popupTitle }}"
-         data-description="{{ $description }}"
-         data-image="{{ asset($image) }}">
+         data-title="{{ $program->title }}"
+         data-description="{{ $program->description }}"
+         data-image="{{ $image }}">
     </div>
 </div>

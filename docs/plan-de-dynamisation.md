@@ -132,7 +132,7 @@ Indispensable :
 
 À préciser :
 
-- [ ] `memory_limit` (256 Mo conseillés), durée d'exécution maximale et taille d'envoi (8 Mo conseillés)
+- [ ] `memory_limit` : **256 Mo au minimum, y compris pour cron**. Durée d'exécution maximale. Taille d'envoi : 8 Mo par fichier et 16 Mo par requête au minimum.
 - [ ] Espace disque, limite du nombre de fichiers (inodes) et quota d'e-mails
 - [ ] Liens symboliques, fonction `proc_open` et outils de sauvegarde de la base
 - [ ] Sous-domaine et base séparés pour la préproduction
@@ -159,15 +159,16 @@ Les champs marqués 🌐 sont traduisibles (JSON par langue) **dès la première
 
 | Table | Champs principaux | Utilisation |
 |---|---|---|
-| `campuses` | name 🌐, slug, country, address 🌐, phones, email, whatsapp, hours 🌐, latitude, longitude, map_url, is_primary, is_published | Contact, pied de page, SEO |
+| `campuses` | name 🌐, slug, country, address 🌐, phones, email, admissions_email, whatsapp, hours 🌐, latitude, longitude, map_url, is_primary, is_published | Contact, pied de page, SEO |
 | `settings` | key (unique), value (JSON) | Nom, devise 🌐, textes du pied de page 🌐, réseaux sociaux, e-mail de notification |
-| `pages` | key (unique), title 🌐, content 🌐 (JSON), seo_title 🌐, seo_description 🌐, is_published | Textes propres à chaque page : accueil, présentation, introductions, pages légales |
-| `programs` | slug, title 🌐, excerpt 🌐, description 🌐, features 🌐, icon, position, is_published | Programmes et fenêtres de détail |
+| `pages` | key (unique), content 🌐 (JSON : titres, textes et référencement), is_published | Textes propres à chaque page : accueil, présentation, introductions, pages légales |
+| `programs` | slug, title 🌐, excerpt 🌐, description 🌐, features 🌐, image_alt 🌐, icon, position, is_published | Programmes et fenêtres de détail |
 | `stats` | label 🌐, value, position, is_published | Chiffres clés |
 | `testimonials` | quote 🌐, author_name, author_role 🌐, position, is_published | Témoignages |
 | `news_categories` | name 🌐, slug | Filtre des actualités |
 | `posts` | category_id, author_id, type (`news`, `event`, `video`), slug, title 🌐, excerpt 🌐, body 🌐, image_alt 🌐, event_starts_at, event_ends_at, youtube_id, is_featured, status, published_at | Actualités, événements et vidéos |
-| `gallery_albums` | slug, title 🌐, position, is_published | Galerie ; photos, légendes et textes alternatifs 🌐 dans `media` |
+| `gallery_albums` | slug, title 🌐, position, is_published | Albums de la galerie |
+| `gallery_photos` | album_id, alt 🌐, caption 🌐, position | Photos de la galerie ; fichiers dans `media` |
 | `academic_years` | campus_id, label, starts_on, ends_on, is_current, is_published | Calendrier par campus |
 | `academic_terms` | academic_year_id, name 🌐, starts_on, ends_on, position | Trimestres |
 | `calendar_events` | academic_year_id, academic_term_id (facultatif), type (`key_date`, `holiday`, `break`, `exam`), category (facultatif), title 🌐, description 🌐, starts_on, ends_on, is_tentative | Dates clés, jours fériés, vacances, examens |
@@ -283,7 +284,7 @@ Ce premier module va de la base de données à l'affichage public. Il sert à va
 
 **À traiter avant la mise en ligne**
 
-- Les photos d'origine restent accessibles publiquement et peuvent contenir des données cachées, dont la **position GPS**. Il faut les supprimer ou rendre les originaux privés, **avant d'envoyer de vraies photos d'élèves** (au plus tard au lot 3).
+- ~~Rendre privées les photos d'origine, qui peuvent contenir une position GPS.~~ Fait au lot 3.
 - Configurer l'envoi d'e-mails pour que « Mot de passe oublié » fonctionne (lot 7). En local, les e-mails sont écrits dans le journal.
 - Définir une procédure pour un administrateur qui perd son téléphone et ses codes de récupération.
 
@@ -291,11 +292,31 @@ Ce premier module va de la base de données à l'affichage public. Il sert à va
 
 ### Lot 3 : accueil, programmes, campus et galerie
 
-- [ ] Créer les campus et les réglages : logo, coordonnées, réseaux sociaux, textes du pied de page.
-- [ ] Rendre modifiables le haut de page et ses images, la présentation, les chiffres clés et les pages légales.
-- [ ] Créer les programmes, les témoignages et les albums, avec tri par glisser-déposer.
-- [ ] Faire pointer « Gallery » vers la vraie galerie ; ce lien mène aujourd'hui aux actualités.
-- [ ] Importer les contenus validés avec des seeders que l'on peut relancer sans créer de doublons ni écraser les saisies. Importer chaque image une seule fois (T6).
+- [x] Garder les photos d'origine privées et ne publier que des copies WebP sans données cachées (dont la position GPS).
+- [x] Créer les campus et les réglages : logo, coordonnées, réseaux sociaux, textes du pied de page.
+- [x] Rendre modifiables le haut de page et son image, la présentation, les chiffres clés et les pages légales.
+- [x] Créer les programmes, les témoignages et les albums, avec tri par glisser-déposer.
+- [x] Faire pointer « Gallery » vers la vraie galerie.
+- [x] Créer des seeders que l'on peut relancer sans doublon ni perte : structure vide partout, contenus actuels en local uniquement.
+- [ ] Faire valider les contenus par l'école, puis les saisir ou les importer en production.
+- [ ] Vérifier l'intégration continue sur GitHub. Ses étapes passent en local avec PHP 8.4 et MySQL 8.4.13.
+
+**Choix faits pendant le lot**
+
+- L'accueil, les pages légales et les réglages ont une structure fixe. Leurs textes sont rangés par langue (`pages.content`, `settings.value`), titres et référencement compris.
+- Les photos de la galerie ont leur propre table (`gallery_photos`). Une photo reste masquée sans description en anglais ou tant que ses copies ne sont pas prêtes. Avant l'envoi, il faut confirmer l'autorisation de publication. **Cette confirmation n'est pas enregistrée** : l'école doit conserver les autorisations.
+- Un contenu est créé en anglais, puis traduit. Le français peut être complété petit à petit ; l'anglais reste obligatoire.
+- La base de données garantit qu'il n'y a qu'un seul campus principal. Ses coordonnées sont utilisées sur tout le site. `admissions_email` a été ajouté aux campus.
+- Le campus du Nigeria est masqué et sans coordonnées (C2). Les données pour Google ne contiennent plus les niveaux, l'année de création ni les coordonnées GPS, qui ne sont pas confirmés (C1, C5, C8).
+- Les liens sans destination ont disparu. Les réseaux sociaux, les pages légales et le contact n'apparaissent que s'ils sont renseignés. Le lien « Download Forms » reviendra quand les documents seront disponibles.
+- Jusqu'au lot 6, le sélecteur de l'accueil ne traduit pas la présentation ni les points forts. La fenêtre des programmes reste aussi en anglais.
+
+**À traiter avant la mise en ligne**
+
+- L'hébergeur doit fournir **256 Mo de mémoire PHP au minimum, y compris pour cron**. Convertir une image de 5000 × 5000 pixels en utilise jusqu'à 120 Mo, sans compter Laravel.
+- L'image par défaut du haut des pages et celle des admissions (`public/images/students-college.jpg`) montrent des élèves. **Faire confirmer les autorisations ou les remplacer.** Elles ne contiennent pas de position GPS. L'image des admissions deviendra modifiable au lot 4.
+- Supprimer régulièrement les fichiers anciens de `storage/media-library/temp`. Si une conversion est interrompue, par exemple par manque de mémoire, une copie de l'original peut y rester. Ce dossier n'est pas public et Git l'ignore, mais il doit aussi être exclu des sauvegardes.
+- Prévoir une procédure pour retirer rapidement une photo à la demande d'une famille, y compris des sauvegardes.
 
 **Terminé quand :** chaque texte et image de l'accueil se modifie dans l'administration (sauf les libellés d'interface), les coordonnées ne sont saisies qu'à un seul endroit et les liens sans destination ont disparu.
 
@@ -383,4 +404,4 @@ Sans autre choix, la recommandation s'applique. **Les conditions de l'offre d'h�
 
 ## 9. Prochaine étape
 
-Le code des **lots 1 et 2** est prêt. Il faut maintenant faire passer l'intégration continue sur GitHub et faire tester la publication d'un article par l'équipe. Avant le lot 3, il faut aussi vérifier les conditions de l'offre mutualisée, choisir les contenus de `main` à reprendre, nommer un responsable et envoyer le [questionnaire](questions-ecole.md) à l'école.
+Le code des **lots 1 à 3** est prêt. Il faut maintenant faire passer l'intégration continue sur GitHub et faire tester l'administration par l'équipe. Avant le lot 4, il faut surtout obtenir **le calendrier 2026-2027 et les réponses sur les campus et les niveaux (C1 à C3, C7)**. Il faut aussi vérifier l'offre mutualisée, choisir les contenus de `main` à reprendre, nommer un responsable et envoyer le [questionnaire](questions-ecole.md).

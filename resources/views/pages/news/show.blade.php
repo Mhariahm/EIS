@@ -1,5 +1,5 @@
 <x-layout
-    :title="$post->title.' - Excellence International Schools'"
+    :title="$post->title.' - '.app(App\Support\Site::class)->name()"
     :description="$post->excerpt ?? ''"
 >
     @if ($isPreview)

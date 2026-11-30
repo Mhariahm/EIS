@@ -88,7 +88,7 @@ Requirements: PHP 8.4+, Composer, Node.js 22+ and MySQL 8.0 or 8.4 (not MariaDB)
    php artisan key:generate
    php artisan migrate
    php artisan storage:link
-   php artisan db:seed            # roles, plus unvalidated demo news (local only)
+   php artisan db:seed            # roles, pages and settings, plus unvalidated demo content (local only)
    php artisan eis:create-admin   # asks for a name, an email and a password
    npm install
    npm run build
@@ -98,7 +98,9 @@ Requirements: PHP 8.4+, Composer, Node.js 22+ and MySQL 8.0 or 8.4 (not MariaDB)
 
 The administration is at `/admin`. Administrators must set up two-factor authentication (an authenticator app) and should keep their recovery codes in a safe place.
 
-Images are converted to WebP by the queue. `php artisan dev` runs it locally. In production, run `php artisan schedule:run` every minute with cron, and create the roles with `php artisan db:seed --class=RoleSeeder --force`.
+Images are converted to WebP by the queue. `php artisan dev` runs it locally. In production, run `php artisan schedule:run` every minute with cron, and create the roles, pages and settings with `php artisan db:seed --force` (with `APP_ENV=production`, no demo content is added).
+
+Original images are private (`storage/app/originals`, to include in backups). Only their WebP copies, without hidden data such as GPS positions, are public. If the site has images uploaded before lot 3, run `php artisan eis:protect-originals` once. PHP needs `memory_limit` 256M or more (including for cron), `upload_max_filesize` 8M and `post_max_size` 16M or more.
 
 Run the checks with `vendor/bin/pint --test` and `php artisan test`.
 

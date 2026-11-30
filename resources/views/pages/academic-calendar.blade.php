@@ -581,7 +581,6 @@
             ctaTitle="Questions about our Academic Calendar?"
             ctaText="Contact our administration office for more information"
             ctaLabel="Contact Us"
-            formsLabel="Downloads Forms"
         />
     </x-slot:footer>
 </x-layout>

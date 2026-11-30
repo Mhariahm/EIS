@@ -5,10 +5,10 @@ namespace Tests\Feature\Admin;
 use App\Enums\PostStatus;
 use App\Enums\PostType;
 use App\Enums\Role;
+use App\Filament\RelationManagers\ActivitiesRelationManager;
 use App\Filament\Resources\Posts\Pages\CreatePost;
 use App\Filament\Resources\Posts\Pages\EditPost;
 use App\Filament\Resources\Posts\Pages\ListPosts;
-use App\Filament\Resources\Posts\RelationManagers\ActivitiesRelationManager;
 use App\Models\NewsCategory;
 use App\Models\Post;
 use Filament\Facades\Filament;
@@ -29,6 +29,7 @@ class PostFormTest extends TestCase
         parent::setUp();
 
         Storage::fake('public');
+        Storage::fake('originals');
         Filament::setCurrentPanel('admin');
         $this->actingAs($this->userWithRole(Role::Editor));
     }
@@ -63,7 +64,8 @@ class PostFormTest extends TestCase
         $this->assertSame(auth()->id(), $post->author_id);
 
         $media = $post->getFirstMedia(Post::COVER);
-        $this->assertSame('public', $media->disk);
+        $this->assertSame('originals', $media->disk);
+        $this->assertSame('public', $media->conversions_disk);
         $this->assertTrue($media->hasGeneratedConversion('card'));
         $this->assertStringEndsWith('.webp', $post->coverUrl('card'));
         Storage::disk('public')->assertExists($media->getPathRelativeToRoot('card'));

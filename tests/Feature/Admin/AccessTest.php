@@ -3,9 +3,18 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\Role;
+use App\Models\Campus;
+use App\Models\GalleryAlbum;
+use App\Models\GalleryPhoto;
 use App\Models\NewsCategory;
+use App\Models\Page;
 use App\Models\Post;
+use App\Models\Program;
+use App\Models\Setting;
+use App\Models\Stat;
+use App\Models\Testimonial;
 use App\Models\User;
+use Database\Seeders\StructureSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -36,6 +45,11 @@ class AccessTest extends TestCase
         $other = User::factory()->create();
         $this->actingAs($this->userWithRole($role));
 
+        $this->seed(StructureSeeder::class);
+        $page = Page::where('key', Page::HOME)->value('id');
+        $setting = Setting::value('id');
+        $campus = Campus::create(['name' => ['en' => 'Test'], 'slug' => 'test', 'country' => 'CI'])->id;
+
         $pages = [
             '/admin' => $panel,
             '/admin/posts' => $content,
@@ -45,6 +59,18 @@ class AccessTest extends TestCase
             '/admin/news-categories/create' => $content,
             "/admin/news-categories/{$post->category_id}/edit" => $content,
             "/preview/news/{$post->id}" => $content,
+            '/admin/programs' => $content,
+            '/admin/programs/create' => $content,
+            '/admin/stats/create' => $content,
+            '/admin/testimonials/create' => $content,
+            '/admin/gallery-albums/create' => $content,
+            '/admin/pages' => $content,
+            "/admin/pages/{$page}/edit" => $content,
+            '/admin/campuses' => $users,
+            '/admin/campuses/create' => $users,
+            "/admin/campuses/{$campus}/edit" => $users,
+            '/admin/settings' => $users,
+            "/admin/settings/{$setting}/edit" => $users,
             '/admin/users' => $users,
             '/admin/users/create' => $users,
             "/admin/users/{$other->id}/edit" => $users,
@@ -70,6 +96,26 @@ class AccessTest extends TestCase
             $this->assertSame($content, $user->can($action, Post::class));
             $this->assertSame($content, $user->can($action, NewsCategory::class));
             $this->assertSame($users, $user->can($action, User::class));
+        }
+
+        foreach ([Program::class, Stat::class, Testimonial::class, GalleryAlbum::class, GalleryPhoto::class] as $model) {
+            foreach (['viewAny', 'create', 'reorder'] as $action) {
+                $this->assertSame($content, $user->can($action, $model), "{$model} {$action}");
+            }
+
+            foreach (['update', 'delete'] as $action) {
+                $this->assertSame($content, $user->can($action, new $model), "{$model} {$action}");
+            }
+        }
+
+        $this->assertSame($content, $user->can('update', new Page));
+        $this->assertSame($users, $user->can('update', new Setting));
+        $this->assertSame($users, $user->can('update', new Campus));
+        $this->assertFalse($user->can('delete', new Campus(['is_primary' => true])));
+
+        foreach ([Page::class, Setting::class] as $model) {
+            $this->assertFalse($user->can('create', $model));
+            $this->assertFalse($user->can('delete', new $model));
         }
 
         $this->assertSame($users, $user->can('viewAny', Activity::class));

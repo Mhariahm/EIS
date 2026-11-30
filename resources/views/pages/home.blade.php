@@ -1,40 +1,35 @@
+@php
+    $campus = $site->campus();
+    $seoTitle = $page->text('seo_title') ?? $site->name();
+    $seoDescription = $page->text('seo_description') ?? $site->translated('footer_description') ?? $site->name();
+    $hasWhatsApp = filled($campus?->whatsapp);
+    $hasEmail = filled($campus?->email);
+    $highlights = data_get($page->content, app()->getLocale().'.about_highlights');
+    $highlights = is_array($highlights) ? array_values(array_filter($highlights, 'is_string')) : [];
+    $hasAbout = filled($page->text('about_title')) || filled($page->text('about_body'));
+@endphp
 <x-layout
-    title="Excellence International Schools - Premier Islamic Education in Abidjan, Côte d'Ivoire"
-    description="Excellence International Schools offers premium Islamic education in English, French, and Arabic. Located in Abidjan, Côte d'Ivoire. Pre-K through 8th Grade. 'Good Readers are Leaders'"
+    :title="$seoTitle"
+    :description="$seoDescription"
     loaderLogo="images/logo.png"
     :loaderDelay="300"
     :loaderFade="300"
 >
     <x-slot:seo>
-        <meta name="title" content="Excellence International Schools - Premier Islamic Education in Abidjan, Côte d'Ivoire">
-        <meta name="keywords" content="Islamic school, international school, Abidjan, Côte d'Ivoire, English education, French education, Arabic education, Islamic education, private school, primary school, middle school, bilingual education, multicultural education">
-        <meta name="author" content="Excellence International Schools">
+        <meta name="author" content="{{ $site->name() }}">
         <meta name="robots" content="index, follow">
-        <meta name="language" content="English">
-        <meta name="revisit-after" content="7 days">
 
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ route('home') }}">
-        <meta property="og:title" content="Excellence International Schools - Premier Islamic Education in Abidjan">
-        <meta property="og:description" content="Premium Islamic education in English, French, and Arabic. Located in Abidjan, Côte d'Ivoire. Pre-K through 8th Grade.">
-        <meta property="og:image" content="{{ asset('images/logo.png') }}">
-        <meta property="og:image:width" content="1200">
-        <meta property="og:image:height" content="630">
-        <meta property="og:site_name" content="Excellence International Schools">
+        <meta property="og:title" content="{{ $seoTitle }}">
+        <meta property="og:description" content="{{ $seoDescription }}">
+        <meta property="og:image" content="{{ url($site->logo('images/logo.png')) }}">
+        <meta property="og:site_name" content="{{ $site->name() }}">
         <meta property="og:locale" content="en_US">
 
-        <meta property="twitter:card" content="summary_large_image">
-        <meta property="twitter:url" content="{{ route('home') }}">
-        <meta property="twitter:title" content="Excellence International Schools - Premier Islamic Education in Abidjan">
-        <meta property="twitter:description" content="Premium Islamic education in English, French, and Arabic. Located in Abidjan, Côte d'Ivoire.">
-        <meta property="twitter:image" content="{{ asset('images/logo.png') }}">
+        <meta name="twitter:card" content="summary">
 
-        <meta name="geo.region" content="CI">
-        <meta name="geo.placename" content="Abidjan">
-        <meta name="geo.position" content="5.3600;-4.0083">
-        <meta name="ICBM" content="5.3600, -4.0083">
-
-        @include('partials.home-structured-data')
+        <x-home-structured-data :site="$site" :description="$seoDescription" :programs="$programs" />
     </x-slot:seo>
 
             <section class="hero" id="home">
@@ -42,9 +37,9 @@
                 <div class="hero-content">
                     <div class="hero-text">
                         <h1 class="hero-title">
-                            <span class="title-line">EXCELLENCE</span>
-                            <span class="title-line">INTERNATIONAL</span>
-                            <span class="title-line">SCHOOLS</span>
+                            @foreach (preg_split('/\R/', $page->text('hero_title') ?? $site->name()) as $line)
+                                <span class="title-line">{{ $line }}</span>
+                            @endforeach
                         </h1>
                         <div class="hero-subtitle">
                             <span class="language-badge" data-translate="hero.languages.english">English</span>
@@ -52,27 +47,33 @@
                             <span class="language-badge" data-translate="hero.languages.arabic">العربية</span>
                 </div>
                         <p class="hero-description">
-                            <strong data-translate="hero.motto">"Good Readers are Leaders"</strong><br>
-                            <span data-translate="hero.tagline">Nurturing excellence through faith-based education</span><br>
-                            <em data-translate="hero.grades">Pre-K through 8th Grade</em><br>
-                            <span class="hero-location">📍 Premier Islamic International School in Abidjan, Côte d'Ivoire</span>
+                            @if ($page->text('hero_motto')) <x-text tag="strong" :values="$page->translations('hero_motto')" /><br> @endif
+                            @if ($page->text('hero_tagline')) <x-text tag="span" :values="$page->translations('hero_tagline')" /><br> @endif
+                            @if ($page->text('hero_grades')) <x-text tag="em" :values="$page->translations('hero_grades')" /><br> @endif
+                            <x-text tag="span" :values="$page->translations('hero_location')" class="hero-location" />
                         </p>
                     </div>
 
                     <div class="hero-actions">
                         <div class="cta-buttons">
+                            @if ($hasWhatsApp || $hasEmail)
                             <a href="#contact" class="cta-btn primary">
                                 <i class="fas fa-graduation-cap"></i>
                                 <span data-translate="hero.cta.apply">Apply Now</span>
                             </a>
+                            @endif
+                            @if ($campus)
                             <a href="#maps" class="cta-btn secondary">
                                 <i class="fas fa-map-marker-alt"></i>
                                 <span data-translate="hero.cta.visit">Schedule Visit</span>
                             </a>
+                            @endif
+                            @if ($hasWhatsApp || $hasEmail)
                             <a href="#contact" class="cta-btn outline">
                                 <i class="fas fa-envelope"></i>
                                 <span data-translate="hero.cta.contact">Contact Us</span>
                             </a>
+                            @endif
                     </div>
                     </div>
                 </div>
@@ -85,156 +86,107 @@
                 </div>
             </section>
 
-            <section class="programs-section" id="programs">
-                <div class="section-header">
-                    <h2 class="section-title" data-translate="programs.title">Our Educational Programs</h2>
-                    <p class="section-subtitle" data-translate="programs.subtitle">Comprehensive multilingual education that prepares students for global success</p>
-                        </div>
+            @if ($programs->isEmpty())
+                <div id="programs"></div>
+            @else
+                <section class="programs-section" id="programs">
+                    <div class="section-header">
+                        <x-text tag="h2" :values="$page->translations('programs_title')" class="section-title" />
+                        <x-text tag="p" :values="$page->translations('programs_subtitle')" class="section-subtitle" />
+                    </div>
 
-                <div class="programs-grid">
-                <x-program-card
-                    program="english"
-                    title="English Excellence"
-                    excerpt="Master the global language with our comprehensive English curriculum designed for international standards."
-                    :features="['International Standards', 'Global Communication']"
-                    image="images/students-college.jpg"
-                    imageAlt="Students learning English at Excellence International Schools in Abidjan, Côte d'Ivoire"
-                    icon="fa-globe-americas"
-                    popupTitle="English Excellence Program"
-                    description="Our English Excellence program provides students with comprehensive language skills through immersive learning experiences. Students develop proficiency in reading, writing, speaking, and listening while engaging with contemporary literature and global perspectives. The curriculum aligns with international standards and prepares students for higher education and global careers."
-                />
-
-                <x-program-card
-                    program="french"
-                    title="French Excellence"
-                    excerpt="Immerse in Francophone culture and master French language skills for academic and professional success."
-                    :features="['Cultural Immersion', 'Academic Excellence']"
-                    image="images/students-university.jpg"
-                    imageAlt="French language education program at Excellence International Schools in Côte d'Ivoire"
-                    icon="fa-language"
-                    popupTitle="French Excellence Program"
-                    description="The French Excellence program offers students an authentic Francophone education experience. Through literature, culture, and language immersion, students develop advanced French proficiency while gaining deep appreciation for French-speaking cultures worldwide. This program prepares students for French universities and international opportunities."
-                />
-
-                <x-program-card
-                    program="arabic"
-                    title="Arabic Windows"
-                    excerpt="Connect with Islamic heritage through Arabic language mastery and cultural understanding."
-                    :features="['Islamic Heritage', 'Cultural Connection']"
-                    image="images/students-primary.jpg"
-                    imageAlt="Arabic and Islamic studies program at Excellence International Schools in Abidjan"
-                    icon="fa-mosque"
-                    popupTitle="Arabic Windows Program"
-                    description="Our Arabic Windows program provides students with a comprehensive understanding of Arabic language, Islamic culture, and heritage. Students learn classical and modern Arabic while exploring Islamic literature, history, and values. This program strengthens students' connection to their Islamic identity and prepares them for advanced Islamic studies."
-                />
-    </div>
+                    <div class="programs-grid">
+                        @foreach ($programs as $program)
+                            <x-program-card :program="$program" />
+                        @endforeach
+                    </div>
                 </section>
+            @endif
 
-            <section class="about-section">
-                <div class="about-container">
-                    <div class="about-image">
-                        <div class="image-wrapper">
-                            <img src="{{ asset('images/students-college.jpg') }}" alt="Students learning at EIS">
-                            <div class="image-overlay">
-                                <div class="stats-grid">
-                                    <div class="stat-item">
-                                        <div class="stat-number">500+</div>
-                                        <div class="stat-label">Students</div>
+            @if ($hasAbout)
+                <section class="about-section">
+                    <div class="about-container">
+                        @if ($page->imageUrl(App\Models\Page::ABOUT, 'large'))
+                            <div class="about-image">
+                                <div class="image-wrapper">
+                                    <img src="{{ $page->imageUrl(App\Models\Page::ABOUT, 'large') }}" alt="{{ $page->text('about_image_alt') }}">
+                                    @if ($stats->isNotEmpty())
+                                        <div class="image-overlay">
+                                            <div class="stats-grid">
+                                                @foreach ($stats as $stat)
+                                                    <div class="stat-item">
+                                                        <div class="stat-number">{{ $stat->value }}</div>
+                                                        <x-text tag="div" :values="$stat->getTranslations('label')" class="stat-label" />
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
+
+                        <div class="about-content">
+                            <div class="content-header">
+                                <x-text tag="h2" :values="$page->translations('about_title')" class="about-title" />
+                                <div class="title-decoration"></div>
+                            </div>
+
+                            <div class="about-text">
+                                <div class="about-body">{!! $page->safeHtml('about_body') !!}</div>
+
+                                @if ($highlights)
+                                    <div class="mission-highlights">
+                                        @foreach ($highlights as $highlight)
+                                            <div class="highlight-item">
+                                                <i class="fas {{ ['fa-heart', 'fa-users', 'fa-star'][$loop->index % 3] }}"></i>
+                                                <span>{{ $highlight }}</span>
+                                            </div>
+                                        @endforeach
                                     </div>
-                                    <div class="stat-item">
-                                        <div class="stat-number">50+</div>
-                                        <div class="stat-label">Teachers</div>
-                                    </div>
-                                    <div class="stat-item">
-                                        <div class="stat-number">15+</div>
-                                        <div class="stat-label">Years</div>
-                                    </div>
+                                @endif
+
+                                @if ($hasWhatsApp || $hasEmail)
+                                    <a href="#contact" class="about-cta">
+                                        Learn More About EIS
+                                        <i class="fas fa-arrow-right"></i>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            @endif
+            @foreach ($testimonials as $testimonial)
+                <section class="testimonial-section">
+                    <div class="testimonial-container">
+                        <div class="testimonial-content">
+                            <div class="quote-mark left">
+                                <i class="fas fa-quote-left"></i>
+                            </div>
+
+                            <x-text tag="blockquote" :values="$testimonial->getTranslations('quote')" class="testimonial-text" />
+
+                            <div class="quote-mark right">
+                                <i class="fas fa-quote-right"></i>
+                            </div>
+
+                            <div class="testimonial-author">
+                                <div class="author-info">
+                                    <h4 class="author-name">{{ $testimonial->author_name }}</h4>
+                                    <x-text tag="p" :values="$testimonial->getTranslations('author_role')" class="author-title" />
                                 </div>
                             </div>
                         </div>
                     </div>
+                </section>
+            @endforeach
 
-                    <div class="about-content">
-                        <div class="content-header">
-                            <h2 class="about-title">Who We Are</h2>
-                            <div class="title-decoration"></div>
-                        </div>
-
-                        <div class="about-text">
-                            <p class="lead-paragraph">
-                                <strong>Excellence International Group of Schools</strong> is a premier Islamic educational institution
-                                in Abidjan, Côte d'Ivoire, providing high-quality bilingual and trilingual education in English, French, and Arabic
-                                from Pre-K through 8th Grade in an environment of faith, virtue, and academic excellence.
-                            </p>
-
-                            <p class="description-paragraph">
-                                We build an active partnership between <strong class="highlight">school, family, and community</strong>.
-                                Our graduates are well-prepared to meet the challenges of higher education and global opportunities, with a strong foundation
-                                in Islamic faith, morals, values, and multilingual communication skills essential for success in today's interconnected world.
-                            </p>
-
-                            <p class="description-paragraph">
-                                Located in the heart of Abidjan, our students are guided to serve others and contribute positively to society. We are committed
-                                to excellence and follow internationally recognized educational standards while maintaining our Islamic identity and cultural heritage.
-                            </p>
-
-                            <div class="mission-highlights">
-                                <div class="highlight-item">
-                                    <i class="fas fa-heart"></i>
-                                    <span>Faith-Based Education</span>
-                    </div>
-                                <div class="highlight-item">
-                                    <i class="fas fa-users"></i>
-                                    <span>Community Partnership</span>
-                </div>
-                                <div class="highlight-item">
-                                    <i class="fas fa-star"></i>
-                                    <span>Excellence Standards</span>
-                </div>
-                            </div>
-
-                            <a href="#contact" class="about-cta">
-                                Learn More About EIS
-                                <i class="fas fa-arrow-right"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </section>
-            <section class="testimonial-section">
-                <div class="testimonial-container">
-                    <div class="testimonial-content">
-                        <div class="quote-mark left">
-                            <i class="fas fa-quote-left"></i>
-                        </div>
-
-                        <blockquote class="testimonial-text">
-                            At Excellence International Group of Schools, we ignite curiosity and nurture faith,
-                            offering young Muslims a journey of excellence to become enlightened and responsible leaders.
-                        </blockquote>
-
-                        <div class="quote-mark right">
-                            <i class="fas fa-quote-right"></i>
-                        </div>
-
-                        <div class="testimonial-author">
-                            <div class="author-info">
-                                <h4 class="author-name">Alh. Abdul Fatah</h4>
-                                <p class="author-title">Director</p>
-                    </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            @if ($posts->isEmpty())
-                {{-- Garde une destination au lien « Gallery » jusqu'au lot 3. --}}
-                <div id="gallery"></div>
-            @else
-                <section class="news-events-section" id="gallery">
+            @if ($posts->isNotEmpty())
+                <section class="news-events-section" id="news">
                     <div class="section-header">
-                        <h2 class="section-title">News & Events</h2>
-                        <p class="section-subtitle">Stay updated with our latest activities and achievements</p>
+                        <x-text tag="h2" :values="$page->translations('news_title')" class="section-title" />
+                        <x-text tag="p" :values="$page->translations('news_subtitle')" class="section-subtitle" />
                     </div>
 
                     <div class="news-container">
@@ -257,21 +209,24 @@
                 </section>
             @endif
 
+            @if ($campus)
             <section class="contact-location-section">
                 <div class="contact-location-container">
+                    @if ($hasWhatsApp || $hasEmail)
                     <div class="contact-form-container" id="contact">
                         <div class="form-header">
-                            <h2 class="form-title" data-translate="contact.title">Contact The Director's Office</h2>
-                            <p class="form-subtitle" data-translate="contact.subtitle">Fill out the form below and choose how you'd like to send your message.</p>
+                            <x-text tag="h2" :values="$page->translations('contact_title')" class="form-title" />
+                            <x-text tag="p" :values="$page->translations('contact_subtitle')" class="form-subtitle" />
                         </div>
 
-                        <form class="contact-form" id="contact-form">
+                        <form class="contact-form" id="contact-form" data-school="{{ $site->name() }}" data-whatsapp="{{ $campus->whatsapp }}" data-email="{{ $campus->email }}">
                             <div class="form-group communication-method">
                                 <label class="method-label">
                                     <i class="fas fa-paper-plane"></i>
                                     <span data-translate="contact.method.question">How would you like to send your message?</span>
                                 </label>
                                 <div class="method-options">
+                                    @if ($hasWhatsApp)
                                     <div class="method-option">
                                         <input type="radio" id="whatsapp-method" name="communication-method" value="whatsapp" checked>
                                         <label for="whatsapp-method" class="method-card whatsapp-card">
@@ -285,8 +240,10 @@
                                             </div>
                                         </label>
                                     </div>
+                                    @endif
+                                    @if ($hasEmail)
                                     <div class="method-option">
-                                        <input type="radio" id="email-method" name="communication-method" value="email">
+                                        <input type="radio" id="email-method" name="communication-method" value="email" @checked(! $hasWhatsApp)>
                                         <label for="email-method" class="method-card email-card">
                                             <div class="method-icon">
                                                 <i class="fas fa-envelope"></i>
@@ -297,6 +254,7 @@
                                             </div>
                                         </label>
                                     </div>
+                                    @endif
                                 </div>
                             </div>
 
@@ -365,82 +323,66 @@
                     </form>
                 </div>
 
+                    @endif
+
                     <div class="map-container" id="maps">
                         <div class="map-header">
-                            <h3 class="map-title">Find Us</h3>
-                            <p class="map-subtitle">Visit our campus in Abidjan, Côte d'Ivoire</p>
+                            <x-text tag="h3" :values="$page->translations('map_title')" class="map-title" />
+                            <x-text tag="p" :values="$page->translations('map_subtitle')" class="map-subtitle" />
                 </div>
 
-                        <div class="map-wrapper">
-                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4175.859265839304!2d-4.035590445113884!3d5.441766050352815!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xfc1954f29200f69%3A0xd81049aa234510bf!2sEXCELLENCE%20INTERNATIONAL%20SCHOOLS!5e0!3m2!1sfr!2sci!4v1757935885165!5m2!1sfr!2sci"
-                                    title="Excellence International Schools Location Map"
-                                    allowfullscreen=""
-                                    loading="lazy"
-                                    referrerpolicy="no-referrer-when-downgrade">
-                            </iframe>
-            </div>
-            <div>
+                        @if ($campus->safeMapUrl())
+                            <div class="map-wrapper">
+                                <iframe src="{{ $campus->safeMapUrl() }}"
+                                        title="{{ $site->name() }} Location Map"
+                                        allowfullscreen=""
+                                        loading="lazy"
+                                        referrerpolicy="no-referrer-when-downgrade">
+                                </iframe>
+                            </div>
+                        @endif
 
-                <h4 style="font-size: 24px;margin-left: 30px;color:grey">Côte d'ivoire</h4>
-                <div class="location-info">
-                    <div class="info-item">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <div>
-                            <strong>Address:</strong>
-                            <span>01 BP Abidjan, Côte d'Ivoire, Abobo</span>
-            </div>
-        </div>
-                    <div class="info-item">
-                        <i class="fas fa-phone"></i>
-                        <div>
-                            <strong>Phone:</strong>
-                            <span>(225) 050 594 4492</span>
-                        </div>
-                        </div>
-                    <div class="info-item">
-                        <i class="fas fa-clock"></i>
-                        <div>
-                            <strong>Office Hours:</strong>
-                            <span>Monday - Friday: 8:00 AM - 5:00 PM</span>
-                    </div>
-                </div>
-                </div>
-            </div>
-            <div>
-
-                <h4 style="font-size: 24px;margin-left: 30px;color:grey">Nigeria</h4>
-                <div class="location-info">
-                    <div class="info-item">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <div>
-                            <strong>Address:</strong>
-                            <span>01 BP Abidjan, Côte d'Ivoire, Abobo</span>
-            </div>
-        </div>
-                    <div class="info-item">
-                        <i class="fas fa-phone"></i>
-                        <div>
-                            <strong>Phone:</strong>
-                            <span>(225) 050 594 4492</span>
-                        </div>
-                        </div>
-                    <div class="info-item">
-                        <i class="fas fa-clock"></i>
-                        <div>
-                            <strong>Office Hours:</strong>
-                            <span>Monday - Friday: 8:00 AM - 5:00 PM</span>
-                    </div>
-                </div>
-                </div>
-            </div>
+                        @foreach ($site->campuses() as $item)
+                            <div>
+                                <h4 class="campus-name">{{ $item->countryName() }}</h4>
+                                <div class="location-info">
+                                    <div class="info-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <div>
+                                            <strong>Address:</strong>
+                                            <span>{{ $item->address }}</span>
+                                        </div>
+                                    </div>
+                                    @if ($item->phones)
+                                        <div class="info-item">
+                                            <i class="fas fa-phone"></i>
+                                            <div>
+                                                <strong>Phone:</strong>
+                                                <span>{{ implode(' / ', $item->phones) }}</span>
+                                            </div>
+                                        </div>
+                                    @endif
+                                    @if ($item->hours)
+                                        <div class="info-item">
+                                            <i class="fas fa-clock"></i>
+                                            <div>
+                                                <strong>Office Hours:</strong>
+                                                <span>{{ $item->hours }}</span>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
             </section>
+            @endif
 
     <x-slot:footer>
         <x-site-footer
-            ctaTitle="Schedule a Visit at Excellence International School"
-            ctaText="Experience our educational excellence firsthand"
+            :ctaTitle="$page->text('cta_title')"
+            :ctaText="$page->text('cta_text')"
             ctaLabel="Schedule a Visit"
             ctaIcon="fa-calendar-alt"
         />

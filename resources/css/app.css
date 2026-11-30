@@ -233,7 +233,7 @@ body {
 .hero {
     min-height: 130vh;
     background: linear-gradient(rgba(45, 90, 39, 0.8), rgba(26, 61, 26, 0.9)), 
-                url('/images/students-college.jpg') center/cover;
+                var(--hero-image, url('/images/students-college.jpg')) center/cover;
     display: flex;
     align-items: center;
     position: relative;
@@ -2188,7 +2188,7 @@ body {
     left: 0;
     right: 0;
     bottom: 0;
-    background: url('/images/students-college.jpg') center/cover;
+    background: var(--hero-image, url('/images/students-college.jpg')) center/cover;
     opacity: 0.1;
     z-index: 1;
 }
@@ -4249,4 +4249,72 @@ body {
 .news-article-body blockquote {
     padding-left: 1rem;
     border-left: 4px solid var(--secondary-color);
+}
+
+/* ===== EDITABLE CONTENT ===== */
+.about-body p {
+    color: var(--text-light);
+    margin-bottom: 1.5rem;
+}
+
+.about-body p:first-child {
+    font-size: 1.2rem;
+    color: var(--text-dark);
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+}
+
+.about-body p:not(:first-child) strong {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.campus-name {
+    margin-left: 30px;
+    color: grey;
+    font-size: 24px;
+}
+
+.program-card:focus-visible {
+    outline: 3px solid var(--secondary-color);
+    outline-offset: 4px;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 1.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.gallery-item {
+    overflow: hidden;
+    border-radius: var(--border-radius-large);
+    background: var(--bg-white);
+    box-shadow: var(--shadow-light);
+}
+
+.gallery-item a {
+    display: block;
+    color: var(--text-dark);
+    text-decoration: none;
+}
+
+.gallery-item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+}
+
+.gallery-item :is(figcaption, h2, p) {
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+}
+
+.gallery-item h2 {
+    padding-bottom: 0;
+    color: var(--primary-color);
+    font-size: 1.2rem;
 }

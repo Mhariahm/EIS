@@ -2,8 +2,7 @@ export function initContactForm() {
     const contactForm = document.querySelector('.contact-form');
     if (!contactForm) return;
 
-    const whatsappNumber = '2250505944492'; // School's WhatsApp number (without + sign)
-    const schoolEmail = 'info@excellenceinternationalschools.com'; // School's email
+    const { school, whatsapp: whatsappNumber, email: schoolEmail } = contactForm.dataset;
 
     // Update submit button based on selected communication method
     function updateSubmitButton() {
@@ -60,7 +59,7 @@ export function initContactForm() {
 
             if (communicationMethod === 'whatsapp') {
                 // WhatsApp Integration
-                const whatsappMessage = `🎓 *New Contact Form Submission - Excellence International Schools*
+                const whatsappMessage = `🎓 *New Contact Form Submission - ${school}*
 
 👤 *Name:* ${name}
 📧 *Email:* ${email}
@@ -98,14 +97,14 @@ ${message}
                     submitBtn.classList.remove('success');
                     this.reset();
                     // Reset communication method to WhatsApp
-                    document.getElementById('whatsapp-method').checked = true;
+                    contactForm.querySelector('input[name="communication-method"]').checked = true;
                     updateSubmitButton();
                 }, 2000);
 
             } else {
                 // Email Integration
                 const emailSubject = `Contact Form: ${subject}`;
-                const emailBody = `New Contact Form Submission - Excellence International Schools
+                const emailBody = `New Contact Form Submission - ${school}
 
 Name: ${name}
 Email: ${email}
@@ -142,7 +141,7 @@ Please respond to: ${email}`;
                     submitBtn.classList.remove('success');
                     this.reset();
                     // Reset communication method to WhatsApp
-                    document.getElementById('whatsapp-method').checked = true;
+                    contactForm.querySelector('input[name="communication-method"]').checked = true;
                     updateSubmitButton();
                 }, 2000);
             }

@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\PostStatus;
 use App\Enums\PostType;
+use App\Models\Concerns\HasProtectedImages;
+use App\Models\Concerns\LogsChanges;
 use App\Support\ArticleHtml;
 use App\Support\YouTube;
 use Database\Factories\PostFactory;
@@ -13,12 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Spatie\Activitylog\Models\Concerns\LogsActivity;
-use Spatie\Activitylog\Support\LogOptions;
-use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\Translatable\HasTranslations;
 
 #[Fillable([
@@ -28,11 +25,9 @@ use Spatie\Translatable\HasTranslations;
 class Post extends Model implements HasMedia
 {
     /** @use HasFactory<PostFactory> */
-    use HasFactory, HasTranslations, InteractsWithMedia, LogsActivity;
+    use HasFactory, HasProtectedImages, HasTranslations, LogsChanges;
 
     public const COVER = 'cover';
-
-    public const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
     /** @var array<int, string> */
     public array $translatable = ['title', 'excerpt', 'body', 'image_alt'];
@@ -118,12 +113,9 @@ class Post extends Model implements HasMedia
             : null;
     }
 
-    /**
-     * Version WebP si elle est prête, sinon image d'origine.
-     */
     public function coverUrl(string $conversion): ?string
     {
-        return $this->getFirstMedia(self::COVER)?->getAvailableUrl([$conversion]);
+        return $this->imageUrl(self::COVER, $conversion);
     }
 
     /**
@@ -142,26 +134,8 @@ class Post extends Model implements HasMedia
         return $start->translatedFormat('F j, Y').' – '.$end->translatedFormat('F j, Y');
     }
 
-    public function registerMediaCollections(): void
+    public static function imageCollections(): array
     {
-        $this->addMediaCollection(self::COVER)
-            ->singleFile()
-            ->acceptsMimeTypes(self::IMAGE_TYPES);
-    }
-
-    public function registerMediaConversions(?Media $media = null): void
-    {
-        $this->addMediaConversion('card')->fit(Fit::Crop, 800, 500)->format('webp');
-        $this->addMediaConversion('large')->fit(Fit::Max, 1600, 1600)->format('webp');
-    }
-
-    public function getActivitylogOptions(): LogOptions
-    {
-        return LogOptions::defaults()
-            ->logFillable()
-            // Valeurs brutes : sans cela, seule la langue affichée serait comparée.
-            ->useAttributeRawValues($this->translatable)
-            ->logOnlyDirty()
-            ->dontLogEmptyChanges();
+        return [self::COVER];
     }
 }

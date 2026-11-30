@@ -1,3 +1,4 @@
+@inject('site', 'App\Support\Site')
 @props([
     'title',
     'description',
@@ -21,7 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body>
+<body @if ($hero = $site->home()->imageUrl(App\Models\Page::HERO, 'large')) style="--hero-image: url('{{ $hero }}')" @endif>
     <x-loading-screen :logo="$loaderLogo" :delay="$loaderDelay" :fade="$loaderFade" />
     <x-site-header />
 

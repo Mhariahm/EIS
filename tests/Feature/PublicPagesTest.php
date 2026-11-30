@@ -10,6 +10,13 @@ class PublicPagesTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedDemoContent();
+    }
+
     /** @return array<string, array{string, string, string}> */
     public static function pages(): array
     {
@@ -29,6 +36,7 @@ class PublicPagesTest extends TestCase
             ->assertSee($email)
             ->assertSee('<link rel="canonical" href="'.url($url).'">', false)
             ->assertDontSee('.html"', false)
+            ->assertDontSee('href="#"', false)
             ->assertDontSee('@@', false);
     }
 
@@ -58,17 +66,21 @@ class PublicPagesTest extends TestCase
         }
     }
 
-    public function test_home_structured_data_is_valid_and_has_no_rating(): void
+    public function test_home_structured_data_comes_from_the_primary_campus(): void
     {
         preg_match_all('~<script type="application/ld\+json">(.*?)</script>~s', $this->get('/')->getContent(), $matches);
 
-        $this->assertCount(2, $matches[1]);
+        $this->assertCount(1, $matches[1]);
 
-        foreach ($matches[1] as $json) {
-            $data = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
-            $this->assertSame('https://schema.org', $data['@context']);
-            $this->assertSame('info@excellenceinternationalschools.com', $data['email']);
-            $this->assertArrayNotHasKey('aggregateRating', $data);
+        $data = json_decode($matches[1][0], true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame('https://schema.org', $data['@context']);
+        $this->assertSame('info@excellenceinternationalschools.com', $data['email']);
+        $this->assertSame('CI', $data['address']['addressCountry']);
+        $this->assertCount(3, $data['hasOfferCatalog']['itemListElement']);
+
+        // Informations non validées ou non affichées sur le site.
+        foreach (['aggregateRating', 'geo', 'foundingDate', 'gradesOffered'] as $key) {
+            $this->assertArrayNotHasKey($key, $data);
         }
     }
 

@@ -19,6 +19,11 @@ export function initLanguage() {
                         }
                     });
 
+                    // Textes saisis dans l'administration
+                    document.querySelectorAll('[data-text-fr]').forEach(element => {
+                        element.textContent = lang === 'fr' ? element.dataset.textFr : element.dataset.textEn;
+                    });
+
                     // Update placeholders
                     document.querySelectorAll('[data-translate-placeholder]').forEach(element => {
                         const key = element.getAttribute('data-translate-placeholder');

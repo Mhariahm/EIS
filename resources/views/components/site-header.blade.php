@@ -1,3 +1,4 @@
+@inject('site', 'App\Support\Site')
 @php
     $isHome = request()->routeIs('home');
     // Sur l'accueil, des ancres simples conservent le défilement fluide.
@@ -6,16 +7,18 @@
 <header class="main-header">
     <nav class="navbar">
         <div class="nav-brand">
-            <img src="{{ asset('images/logo-green.png') }}" alt="EIS Logo" class="header-logo">
-            <span class="brand-text">Excellence International Schools</span>
+            <img src="{{ $site->logo() }}" alt="{{ $site->name() }}" class="header-logo">
+            <span class="brand-text">{{ $site->name() }}</span>
         </div>
 
-        <div class="nav-contact">
-            <div class="contact-info">
-                <i class="fas fa-phone"></i>
-                <span>(225) 050 594 4492</span>
+        @if ($site->campus()?->phones)
+            <div class="nav-contact">
+                <div class="contact-info">
+                    <i class="fas fa-phone"></i>
+                    <span>{{ $site->campus()->phones[0] }}</span>
+                </div>
             </div>
-        </div>
+        @endif
 
         <ul class="nav-menu">
             <li class="nav-item">
@@ -25,14 +28,18 @@
                 <a href="{{ $base }}#programs" class="nav-link" data-translate="nav.programs">Programs</a>
             </li>
             <li class="nav-item">
-                <a href="{{ $base }}#gallery" class="nav-link" data-translate="nav.gallery">Gallery</a>
+                <a href="{{ route('gallery.index') }}" class="nav-link" data-translate="nav.gallery">Gallery</a>
             </li>
+            @if ($site->canContact())
             <li class="nav-item">
                 <a href="{{ $base }}#contact" class="nav-link" data-translate="nav.contact">Contact</a>
             </li>
+            @endif
+            @if ($site->campus())
             <li class="nav-item">
                 <a href="{{ $base }}#maps" class="nav-link" data-translate="nav.location">Location</a>
             </li>
+            @endif
             {{-- Seul l'accueil est traduit : le sélecteur sera commun à toutes les pages au lot 6. --}}
             @if ($isHome)
                 <li class="nav-item mobile-lang-switcher">

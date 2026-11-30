@@ -1,3 +1,4 @@
+@inject('site', 'App\Support\Site')
 <div id="popup" class="modern-popup">
     <div class="popup-backdrop"></div>
   <div class="popup-content">
@@ -16,10 +17,12 @@
             </div>
         </div>
         <div class="popup-footer">
+            @if ($site->canContact())
             <a href="#contact" class="popup-cta">
                 <i class="fas fa-envelope"></i>
                 Learn More
             </a>
+            @endif
         </div>
   </div>
 </div>

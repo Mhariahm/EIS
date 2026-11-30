@@ -9,7 +9,14 @@ export function initProgramDialog() {
                 const popupImage = document.querySelector('.program-popup-img');
 
                 programCards.forEach(card => {
-                    card.addEventListener('click', function() {
+                    card.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                this.click();
+            }
+        });
+
+        card.addEventListener('click', function() {
                         const details = this.querySelector('.program-details');
                         const title = details.getAttribute('data-title');
                         const description = details.getAttribute('data-description');
@@ -17,7 +24,8 @@ export function initProgramDialog() {
 
                     popupTitle.textContent = title;
                         popupDescription.textContent = description;
-                        popupImage.src = image;
+                        popupImage.hidden = !image;
+        if (image) popupImage.src = image;
                         popupImage.alt = title;
 
                         popup.classList.add('active');

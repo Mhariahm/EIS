@@ -38,6 +38,7 @@ class AdminPanelProvider extends PanelProvider
             ->requiresMultiFactorAuthentication()
             ->multiFactorAuthenticationRequiredMiddlewareName(EnsureAdminHasTwoFactor::class)
             ->strictAuthorization()
+            ->databaseTransactions()
             ->brandName('EIS')
             ->favicon(asset('images/logo-green.png'))
             ->colors(['primary' => Color::hex('#2d5a27')])

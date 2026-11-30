@@ -1,6 +1,6 @@
 <x-layout
-    title="News & Events - Excellence International Schools"
-    description="News and events from Excellence International Schools."
+    :title="'News & Events - '.app(App\Support\Site::class)->name()"
+    :description="'News and events from '.app(App\Support\Site::class)->name()"
 >
     <x-page-header
         title="News & Events"

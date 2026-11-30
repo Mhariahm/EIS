@@ -4,8 +4,11 @@ namespace Tests;
 
 use App\Enums\Role;
 use App\Models\User;
+use Database\Seeders\DemoContentSeeder;
 use Database\Seeders\RoleSeeder;
+use Database\Seeders\StructureSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Storage;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -33,5 +36,22 @@ abstract class TestCase extends BaseTestCase
         }
 
         return $user;
+    }
+
+    /** Remplit le site avec les contenus de démonstration, sans toucher aux vrais fichiers. */
+    protected function seedDemoContent(): void
+    {
+        Storage::fake('public');
+        Storage::fake('originals');
+
+        $this->seed([StructureSeeder::class, DemoContentSeeder::class]);
+    }
+
+    /** Comme sur le vrai site, chaque requête relit les informations communes. */
+    public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
+    {
+        $this->app->forgetScopedInstances();
+
+        return parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
     }
 }

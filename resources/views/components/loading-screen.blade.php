@@ -1,10 +1,11 @@
+@inject('site', 'App\Support\Site')
 @props(['logo', 'delay', 'fade'])
 <div id="loading-screen" class="loading-screen" data-delay="{{ $delay }}" data-fade="{{ $fade }}">
     <div class="loading-content">
         <div class="loading-logo">
-            <img src="{{ asset($logo) }}" alt="EIS Logo" class="logo-spin">
+            <img src="{{ $site->logo($logo) }}" alt="" class="logo-spin">
         </div>
-        <div class="loading-text">Excellence International Schools</div>
+        <div class="loading-text">{{ $site->name() }}</div>
         <div class="loading-spinner"></div>
     </div>
 </div>

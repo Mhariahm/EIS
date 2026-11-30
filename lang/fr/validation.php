@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'accepted' => 'Le champ « :attribute » doit être accepté.',
     'after_or_equal' => 'Le champ « :attribute » doit être une date égale ou postérieure à « :date ».',
     'confirmed' => 'La confirmation du champ « :attribute » ne correspond pas.',
     'date' => 'Le champ « :attribute » doit être une date valide.',
@@ -23,9 +24,12 @@ return [
         'numeric' => 'Le champ « :attribute » doit être au moins égal à :min.',
         'string' => 'Le champ « :attribute » doit contenir au moins :min caractères.',
     ],
+    'numeric' => 'Le champ « :attribute » doit être un nombre.',
     'regex' => 'Le format du champ « :attribute » n\'est pas valide.',
     'required' => 'Le champ « :attribute » est obligatoire.',
+    'required_with' => 'Le champ « :attribute » est obligatoire avec « :values ».',
     'string' => 'Le champ « :attribute » doit être un texte.',
+    'url' => 'Le champ « :attribute » doit être une adresse web valide.',
     'unique' => 'Cette valeur du champ « :attribute » est déjà utilisée.',
     'uploaded' => 'L\'envoi du fichier « :attribute » a échoué.',
 ];

@@ -38,6 +38,15 @@ return [
             'report' => false,
         ],
 
+        // Photos d'origine : jamais accessibles depuis le web. Hors de « app/private »,
+        // que le disque « local » peut servir avec des liens signés.
+        'originals' => [
+            'driver' => 'local',
+            'root' => storage_path('app/originals'),
+            'serve' => false,
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

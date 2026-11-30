@@ -65,7 +65,7 @@ class NewsTest extends TestCase
 
     public function test_home_shows_three_posts_with_featured_first_and_hides_empty_section(): void
     {
-        $this->get('/')->assertDontSee('Latest Updates')->assertSee('id="gallery"', false);
+        $this->get('/')->assertDontSee('Latest Updates');
 
         Post::factory()->published()->create(['title' => ['en' => 'Old featured'], 'is_featured' => true, 'published_at' => now()->subYear()]);
         foreach ([1, 2, 3] as $days) {
@@ -147,6 +147,7 @@ class NewsTest extends TestCase
     public function test_demo_news_are_only_seeded_locally_and_only_once(): void
     {
         Storage::fake('public');
+        Storage::fake('originals');
 
         $this->seed(DatabaseSeeder::class);
         $this->assertDatabaseCount('posts', 0);

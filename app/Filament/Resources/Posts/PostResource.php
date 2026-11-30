@@ -4,10 +4,12 @@ namespace App\Filament\Resources\Posts;
 
 use App\Enums\PostStatus;
 use App\Enums\PostType;
+use App\Filament\RelationManagers\ActivitiesRelationManager;
 use App\Filament\Resources\Posts\Pages\CreatePost;
 use App\Filament\Resources\Posts\Pages\EditPost;
 use App\Filament\Resources\Posts\Pages\ListPosts;
-use App\Filament\Resources\Posts\RelationManagers\ActivitiesRelationManager;
+use App\Filament\Support\English;
+use App\Filament\Support\ImageUpload;
 use App\Models\Post;
 use App\Support\YouTube;
 use BackedEnum;
@@ -19,7 +21,6 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -34,7 +35,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use LaraZeus\SpatieTranslatable\Resources\Concerns\Translatable;
 use UnitEnum;
 
@@ -62,7 +62,7 @@ class PostResource extends Resource
 
         return $schema->components([
             Section::make('Contenu')
-                ->description('Choisissez la langue en haut de la page. Le titre, le résumé et le texte sont à saisir dans chaque langue.')
+                ->description('Créez d\'abord l\'article en anglais. Après l\'avoir enregistré, choisissez « français » en haut de la page pour le traduire.')
                 ->columnSpanFull()
                 ->schema([
                     Select::make('type')
@@ -73,7 +73,7 @@ class PostResource extends Resource
                         ->live(),
                     TextInput::make('title')
                         ->label('Titre')
-                        ->required()
+                        ->required(English::required())
                         ->maxLength(150)
                         ->live(onBlur: true)
                         ->afterStateUpdated(function (string $operation, ?string $state, Get $get, Set $set): void {
@@ -90,12 +90,12 @@ class PostResource extends Resource
                         ->unique(ignoreRecord: true),
                     Textarea::make('excerpt')
                         ->label('Résumé')
-                        ->required()
+                        ->required(English::required())
                         ->maxLength(300)
                         ->rows(3),
                     RichEditor::make('body')
                         ->label('Texte')
-                        ->required(fn (Get $get): bool => self::typeOf($get) !== PostType::Video)
+                        ->required(English::required(fn (Get $get): bool => self::typeOf($get) !== PostType::Video))
                         ->fileAttachments(false)
                         ->toolbarButtons([
                             ['bold', 'italic', 'underline', 'strike', 'link'],
@@ -139,22 +139,11 @@ class PostResource extends Resource
             Section::make('Image')
                 ->columnSpanFull()
                 ->schema([
-                    SpatieMediaLibraryFileUpload::make('cover')
-                        ->label('Image principale')
-                        ->helperText('JPEG, PNG ou WebP, 5 Mo et 5000 × 5000 pixels au maximum.')
-                        ->collection(Post::COVER)
-                        // Le disque par défaut est privé : les visiteurs ne verraient pas l'image.
-                        ->disk('public')
-                        ->visibility('public')
-                        ->image()
-                        ->acceptedFileTypes(Post::IMAGE_TYPES)
-                        ->maxSize(5 * 1024)
-                        ->rule(Rule::dimensions()->maxWidth(5000)->maxHeight(5000))
-                        ->live(),
+                    ImageUpload::make(Post::COVER, 'Image principale')->live(),
                     TextInput::make('image_alt')
                         ->label('Description de l\'image')
                         ->helperText('Lue aux personnes malvoyantes. À saisir dans chaque langue.')
-                        ->required(fn (Get $get): bool => filled($get('cover')))
+                        ->required(English::required(fn (Get $get): bool => filled($get('cover'))))
                         ->maxLength(200),
                 ]),
 

@@ -203,7 +203,7 @@
             ctaTitle="Questions About Admissions?"
             ctaText="Our admissions team is here to help you through the application process"
             ctaLabel="Contact Admissions"
-            email="admissions@excellenceinternationalschools.com"
+            :admissions="true"
         />
     </x-slot:footer>
 </x-layout>

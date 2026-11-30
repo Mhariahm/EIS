@@ -5,6 +5,7 @@ namespace App\Filament\Resources\NewsCategories;
 use App\Filament\Resources\NewsCategories\Pages\CreateNewsCategory;
 use App\Filament\Resources\NewsCategories\Pages\EditNewsCategory;
 use App\Filament\Resources\NewsCategories\Pages\ListNewsCategories;
+use App\Filament\Support\English;
 use App\Models\NewsCategory;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -38,7 +39,7 @@ class NewsCategoryResource extends Resource
         return $schema->components([
             TextInput::make('name')
                 ->label('Nom')
-                ->required()
+                ->required(English::required())
                 ->maxLength(60),
             TextInput::make('slug')
                 ->label('Adresse')
