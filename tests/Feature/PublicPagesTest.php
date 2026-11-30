@@ -17,6 +17,12 @@ class PublicPagesTest extends TestCase
         ];
     }
 
+    /** @return array<string, array{string}> */
+    public static function urls(): array
+    {
+        return array_map(fn (array $page): array => [$page[0]], self::pages());
+    }
+
     #[DataProvider('pages')]
     public function test_page_is_displayed(string $url, string $text, string $email): void
     {
@@ -29,7 +35,7 @@ class PublicPagesTest extends TestCase
             ->assertDontSee('@@', false);
     }
 
-    #[DataProvider('pages')]
+    #[DataProvider('urls')]
     public function test_local_images_exist(string $url): void
     {
         preg_match_all('~(?:src|data-image)="'.preg_quote(url('/'), '~').'/(images/[^"]+)"~', $this->get($url)->getContent(), $matches);
@@ -42,7 +48,7 @@ class PublicPagesTest extends TestCase
         }
     }
 
-    #[DataProvider('pages')]
+    #[DataProvider('urls')]
     public function test_internal_anchors_exist_on_the_home_page(string $url): void
     {
         $home = $this->get('/')->getContent();
