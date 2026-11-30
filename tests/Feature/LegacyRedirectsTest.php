@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class LegacyRedirectsTest extends TestCase
 {
+    use RefreshDatabase;
+
     /** @return array<string, array{string, string}> */
     public static function redirects(): array
     {

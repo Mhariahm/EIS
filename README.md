@@ -26,7 +26,7 @@ A modern, responsive website for Excellence International Schools - an Islamic e
 
 ## 🛠️ Technologies Used
 
-- **Laravel 13 (PHP 8.4+)** with Blade, MySQL 8.4 and Vite
+- **Laravel 13 (PHP 8.4+)** with Blade, Filament 5 (administration), MySQL 8.4 and Vite
 - **HTML5**: Semantic markup with modern features
 - **CSS3**: Advanced styling with Flexbox, Grid, and animations
 - **JavaScript**: Interactive features and smooth user experience
@@ -87,11 +87,18 @@ Requirements: PHP 8.4+, Composer, Node.js 22+ and MySQL 8.0 or 8.4 (not MariaDB)
    cp .env.example .env   # then set DB_PORT and DB_PASSWORD
    php artisan key:generate
    php artisan migrate
+   php artisan storage:link
+   php artisan db:seed            # roles, plus unvalidated demo news (local only)
+   php artisan eis:create-admin   # asks for a name, an email and a password
    npm install
    npm run build
    ```
 
 3. Open `http://eis.test` with Laravel Herd, or run `php artisan dev`.
+
+The administration is at `/admin`. Administrators must set up two-factor authentication (an authenticator app) and should keep their recovery codes in a safe place.
+
+Images are converted to WebP by the queue. `php artisan dev` runs it locally. In production, run `php artisan schedule:run` every minute with cron, and create the roles with `php artisan db:seed --class=RoleSeeder --force`.
 
 Run the checks with `vendor/bin/pint --test` and `php artisan test`.
 

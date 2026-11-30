@@ -227,110 +227,35 @@
                 </div>
             </section>
 
-            <section class="news-events-section" id="gallery">
-                <div class="section-header">
-                    <h2 class="section-title">News & Events</h2>
-                    <p class="section-subtitle">Stay updated with our latest activities and achievements</p>
+            @if ($posts->isEmpty())
+                {{-- Garde une destination au lien « Gallery » jusqu'au lot 3. --}}
+                <div id="gallery"></div>
+            @else
+                <section class="news-events-section" id="gallery">
+                    <div class="section-header">
+                        <h2 class="section-title">News & Events</h2>
+                        <p class="section-subtitle">Stay updated with our latest activities and achievements</p>
                     </div>
 
-                <div class="news-container">
-                    <div class="news-header">
-                        <div class="news-title">
-                            <h3>Latest Updates</h3>
-                            <a href="#" class="view-all-link">
-                                View All Events
-                                <i class="fas fa-arrow-right"></i>
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="news-grid">
-                        <x-news-card
-                            slug="open-house"
-                            title="Islamic School Information Night and Open Houses"
-                            date="October 2-6, 2024"
-                            category="Open House"
-                            badge="Featured"
-                            image="images/students-college.jpg"
-                            imageAlt="Islamic School Information Night"
-                            excerpt="Join us for our annual information sessions where prospective families can learn about our programs, meet our teachers, and tour our facilities."
-                            body="Join us for our annual Islamic School Information Night and Open Houses from October 2-6, 2024. This special event provides prospective families with the perfect opportunity to:
-
-• Tour our state-of-the-art facilities and classrooms
-• Meet our experienced teachers and staff members
-• Learn about our comprehensive Islamic education programs
-• Discover our English, French, and Arabic language curricula
-• Understand our faith-based approach to education
-• Explore our extracurricular activities and community programs
-• Get answers to all your questions about enrollment and admissions
-
-Our information sessions are designed to help families make informed decisions about their children's education. You'll have the chance to see firsthand how Excellence International Schools combines academic excellence with Islamic values to create well-rounded, confident students.
-
-Schedule your visit today and experience the Excellence International Schools difference!"
-                        />
-
-                        <x-news-card class="event"
-                            slug="auction"
-                            title="Annual Auction Fundraiser"
-                            date="February 2, 2024"
-                            category="Fundraiser"
-                            badge="Event"
-                            image="images/students-university.jpg"
-                            imageAlt="Auction Event"
-                            excerpt="Our annual auction procurement is underway. Help us raise funds for educational resources and facility improvements."
-                            body="Join us for our Annual Auction Fundraiser on February 2, 2024! This exciting event is a cornerstone of our community engagement and plays a vital role in supporting Excellence International Schools.
-
-Event Highlights:
-• Live and silent auction with amazing items and experiences
-• Delicious dinner featuring local and international cuisine
-• Entertainment and performances by our talented students
-• Networking opportunities with fellow parents and community members
-• Raffle prizes and games for all ages
-
-Fundraising Goals:
-The proceeds from this event will directly support:
-• Educational technology upgrades and classroom equipment
-• Library resources and learning materials
-• Facility improvements and maintenance
-• Scholarship programs for deserving students
-• Extracurricular activities and sports programs
-
-How You Can Help:
-• Donate items or services for the auction
-• Sponsor a table or the entire event
-• Volunteer to help with event setup and coordination
-• Attend the event and bid on amazing items
-• Spread the word to friends and family
-
-This is more than just a fundraiser – it's a celebration of our school community and a chance to come together in support of our children's education. Your participation makes a real difference in the lives of our students.
-
-For more information about donating items, sponsoring, or purchasing tickets, please contact our Development Office at info@excellenceinternationalschools.com or call (225) 050 594 4492."
-                        />
-
-                        <div class="news-card video">
-                            <div class="video-container">
-                                <iframe src="https://www.youtube.com/embed/BtZ6tX41eUA?si=WBw1yzV4g6jGrsug&controls=1&start=9"
-                                        title="EIS School Video"
-                                        frameborder="0"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                        allowfullscreen>
-                                </iframe>
-                                <div class="video-overlay">
-                                    <div class="play-button">
-                                        <i class="fas fa-play"></i>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="news-content">
-                                <h4 class="news-title">Watch Our School Video</h4>
-                                <p class="news-excerpt">
-                                    Discover what makes Excellence International Schools the premier choice for Islamic education in Côte d'Ivoire.
-                                </p>
+                    <div class="news-container">
+                        <div class="news-header">
+                            <div class="news-title">
+                                <h3>Latest Updates</h3>
+                                <a href="{{ route('news.index') }}" class="view-all-link">
+                                    View All Events
+                                    <i class="fas fa-arrow-right"></i>
+                                </a>
                             </div>
                         </div>
+
+                        <div class="news-grid">
+                            @foreach ($posts as $post)
+                                <x-news-card :post="$post" />
+                            @endforeach
+                        </div>
                     </div>
-                </div>
-            </section>
+                </section>
+            @endif
 
             <section class="contact-location-section">
                 <div class="contact-location-container">
@@ -523,6 +448,5 @@ For more information about donating items, sponsoring, or purchasing tickets, pl
 
     <x-slot:dialogs>
         <x-program-dialog />
-        <x-news-dialog />
     </x-slot:dialogs>
 </x-layout>

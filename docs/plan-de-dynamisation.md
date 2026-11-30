@@ -166,7 +166,7 @@ Les champs marqués 🌐 sont traduisibles (JSON par langue) **dès la première
 | `stats` | label 🌐, value, position, is_published | Chiffres clés |
 | `testimonials` | quote 🌐, author_name, author_role 🌐, position, is_published | Témoignages |
 | `news_categories` | name 🌐, slug | Filtre des actualités |
-| `posts` | category_id, author_id, type (`news`, `event`, `video`), slug, title 🌐, excerpt 🌐, body 🌐, event_starts_at, event_ends_at, youtube_id, is_featured, status, published_at | Actualités, événements et vidéos |
+| `posts` | category_id, author_id, type (`news`, `event`, `video`), slug, title 🌐, excerpt 🌐, body 🌐, image_alt 🌐, event_starts_at, event_ends_at, youtube_id, is_featured, status, published_at | Actualités, événements et vidéos |
 | `gallery_albums` | slug, title 🌐, position, is_published | Galerie ; photos, légendes et textes alternatifs 🌐 dans `media` |
 | `academic_years` | campus_id, label, starts_on, ends_on, is_current, is_published | Calendrier par campus |
 | `academic_terms` | academic_year_id, name 🌐, starts_on, ends_on, position | Trimestres |
@@ -265,12 +265,27 @@ Les 5 images utilisées sont dans `public/images/`, sans doublon. Les sessions s
 
 Ce premier module va de la base de données à l'affichage public. Il sert à valider l'architecture avant d'étendre le travail aux autres contenus.
 
-- [ ] Installer Filament et ajouter les comptes, les 3 rôles, les policies et la double authentification.
-- [ ] Configurer la bibliothèque de médias : types autorisés (JPEG, PNG, WebP ; pas de SVG), poids maximal de 5 Mo, versions WebP et limite de dimensions.
-- [ ] Créer les catégories et les articles : brouillon, publication programmée, mise à la une, historique.
-- [ ] Nettoyer le HTML de l'éditeur à l'affichage. Pour les vidéos, n'enregistrer que l'identifiant YouTube, après validation.
-- [ ] Afficher les dernières actualités sur l'accueil, et créer la liste paginée et la page de détail.
-- [ ] Ajouter un aperçu des brouillons réservé aux utilisateurs autorisés.
+- [x] Installer Filament et ajouter les comptes, les 3 rôles, les policies et la double authentification (obligatoire pour les administrateurs, y compris pour l'aperçu).
+- [x] Configurer l'image principale des articles : JPEG, PNG ou WebP (pas de SVG), 5 Mo et 5000 × 5000 pixels au maximum, versions WebP créées par la file d'attente.
+- [x] Créer les catégories et les articles : brouillon, publication programmée, mise à la une, historique dans toutes les langues.
+- [x] Nettoyer le HTML de l'éditeur à l'affichage. Pour les vidéos, n'enregistrer que l'identifiant YouTube, après validation.
+- [x] Afficher les dernières actualités sur l'accueil, et créer la liste paginée et la page de détail.
+- [x] Ajouter un aperçu des brouillons réservé aux utilisateurs autorisés.
+- [ ] Faire publier un article par un membre de l'équipe, sans aide.
+- [ ] Vérifier l'intégration continue sur GitHub. Ses étapes passent en local avec PHP 8.4 et MySQL 8.4.13.
+
+**Choix faits pendant le lot**
+
+- La description de l'image est dans un champ traduisible de `posts` (`image_alt`).
+- Les 3 actualités de 2024 sont des données de démonstration, créées uniquement en local (`DemoNewsSeeder`), car l'école ne les a pas validées (C7).
+- Une page d'article remplace la fenêtre modale des actualités. Sans article publié, la section de l'accueil ne s'affiche pas.
+- L'historique couvre les champs des articles, pas encore les changements d'image ni de compte. Si un article est supprimé, son historique reste en base mais n'est plus visible dans l'administration.
+
+**À traiter avant la mise en ligne**
+
+- Les photos d'origine restent accessibles publiquement et peuvent contenir des données cachées, dont la **position GPS**. Il faut les supprimer ou rendre les originaux privés, **avant d'envoyer de vraies photos d'élèves** (au plus tard au lot 3).
+- Configurer l'envoi d'e-mails pour que « Mot de passe oublié » fonctionne (lot 7). En local, les e-mails sont écrits dans le journal.
+- Définir une procédure pour un administrateur qui perd son téléphone et ses codes de récupération.
 
 **Terminé quand :** un éditeur publie un article sans aide, les brouillons et articles programmés sont invisibles du public, et les droits de chaque rôle sont testés.
 
@@ -368,4 +383,4 @@ Sans autre choix, la recommandation s'applique. **Les conditions de l'offre d'h�
 
 ## 9. Prochaine étape
 
-Le code du **lot 1** est prêt. Avant le lot 2, il faut vérifier les conditions de l'offre mutualisée et l'intégration continue sur GitHub. Il reste aussi à nommer un responsable et envoyer le [questionnaire](questions-ecole.md) à l'école.
+Le code des **lots 1 et 2** est prêt. Il faut maintenant faire passer l'intégration continue sur GitHub et faire tester la publication d'un article par l'équipe. Avant le lot 3, il faut aussi vérifier les conditions de l'offre mutualisée, choisir les contenus de `main` à reprendre, nommer un responsable et envoyer le [questionnaire](questions-ecole.md) à l'école.

@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Filament\Resources\Posts\RelationManagers;
+
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Models\Activity;
+
+/** Historique d'un article : réservé aux administrateurs, en lecture seule. */
+class ActivitiesRelationManager extends RelationManager
+{
+    protected static string $relationship = 'activitiesAsSubject';
+
+    protected static ?string $title = 'Historique';
+
+    private const EVENTS = [
+        'created' => 'Création',
+        'updated' => 'Modification',
+        'deleted' => 'Suppression',
+    ];
+
+    private const FIELDS = [
+        'title' => 'titre',
+        'excerpt' => 'résumé',
+        'body' => 'texte',
+        'image_alt' => 'description de l\'image',
+        'slug' => 'adresse',
+        'type' => 'type',
+        'status' => 'statut',
+        'published_at' => 'date de publication',
+        'category_id' => 'catégorie',
+        'is_featured' => 'à la une',
+        'youtube_id' => 'vidéo',
+        'event_starts_at' => 'début',
+        'event_ends_at' => 'fin',
+    ];
+
+    public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
+    {
+        return auth()->user()?->can('viewAny', Activity::class) ?? false;
+    }
+
+    public function isReadOnly(): bool
+    {
+        return true;
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('created_at')
+                    ->label('Date')
+                    ->dateTime('d/m/Y H:i'),
+                TextColumn::make('causer.name')
+                    ->label('Utilisateur')
+                    ->placeholder('Système'),
+                TextColumn::make('event')
+                    ->label('Action')
+                    ->formatStateUsing(fn (string $state): string => self::EVENTS[$state] ?? $state),
+                TextColumn::make('fields')
+                    ->label('Champs modifiés')
+                    ->state(fn (Activity $record): string => collect($record->attribute_changes['attributes'] ?? [])
+                        ->keys()
+                        ->map(fn (string $field): string => self::FIELDS[$field] ?? $field)
+                        ->implode(', '))
+                    ->wrap(),
+            ])
+            ->defaultSort('id', 'desc');
+    }
+}

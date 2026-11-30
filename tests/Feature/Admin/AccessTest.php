@@ -1,0 +1,143 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Enums\Role;
+use App\Models\NewsCategory;
+use App\Models\Post;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Activitylog\Models\Activity;
+use Tests\TestCase;
+
+class AccessTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const SETUP = '/admin/multi-factor-authentication/set-up';
+
+    /** @return array<string, array{?Role, bool, bool, bool}> */
+    public static function roles(): array
+    {
+        return [
+            'administrateur' => [Role::Admin, true, true, true],
+            'éditeur' => [Role::Editor, true, true, false],
+            'secrétariat' => [Role::Secretary, true, false, false],
+            'sans rôle' => [null, false, false, false],
+        ];
+    }
+
+    #[DataProvider('roles')]
+    public function test_each_role_only_reaches_its_pages(?Role $role, bool $panel, bool $content, bool $users): void
+    {
+        $post = Post::factory()->create();
+        $other = User::factory()->create();
+        $this->actingAs($this->userWithRole($role));
+
+        $pages = [
+            '/admin' => $panel,
+            '/admin/posts' => $content,
+            '/admin/posts/create' => $content,
+            "/admin/posts/{$post->id}/edit" => $content,
+            '/admin/news-categories' => $content,
+            '/admin/news-categories/create' => $content,
+            "/admin/news-categories/{$post->category_id}/edit" => $content,
+            "/preview/news/{$post->id}" => $content,
+            '/admin/users' => $users,
+            '/admin/users/create' => $users,
+            "/admin/users/{$other->id}/edit" => $users,
+        ];
+
+        foreach ($pages as $url => $allowed) {
+            $this->assertSame($allowed ? 200 : 403, $this->get($url)->status(), $url);
+        }
+    }
+
+    #[DataProvider('roles')]
+    public function test_policies_protect_every_action(?Role $role, bool $panel, bool $content, bool $users): void
+    {
+        $user = $this->userWithRole($role);
+        $post = Post::factory()->create();
+
+        foreach (['view', 'update', 'delete'] as $action) {
+            $this->assertSame($content, $user->can($action, $post), "post {$action}");
+            $this->assertSame($users, $user->can($action, User::factory()->create()), "user {$action}");
+        }
+
+        foreach (['viewAny', 'create'] as $action) {
+            $this->assertSame($content, $user->can($action, Post::class));
+            $this->assertSame($content, $user->can($action, NewsCategory::class));
+            $this->assertSame($users, $user->can($action, User::class));
+        }
+
+        $this->assertSame($users, $user->can('viewAny', Activity::class));
+        $this->assertFalse($user->can('delete', new Activity));
+        // Une catégorie utilisée et son propre compte ne peuvent pas être supprimés.
+        $this->assertFalse($user->can('delete', $post->category));
+        $this->assertFalse($user->can('delete', $user));
+        $this->assertSame($content, $user->can('delete', NewsCategory::factory()->create()));
+    }
+
+    public function test_guests_are_sent_to_login_and_cannot_register(): void
+    {
+        $post = Post::factory()->create();
+
+        foreach (['/admin', '/admin/posts', "/preview/news/{$post->id}"] as $url) {
+            $this->get($url)->assertRedirect('/admin/login');
+        }
+
+        $this->get('/admin/login')->assertOk();
+        $this->get('/admin/register')->assertNotFound();
+    }
+
+    public function test_admin_without_two_factor_can_only_set_it_up(): void
+    {
+        $post = Post::factory()->create();
+        $this->actingAs($this->userWithRole(Role::Admin, twoFactor: false));
+
+        foreach (['/admin', '/admin/posts', '/admin/users', '/admin/profile', "/preview/news/{$post->id}"] as $url) {
+            $this->get($url)->assertRedirect(self::SETUP);
+        }
+
+        $this->get(self::SETUP)->assertOk();
+    }
+
+    public function test_two_factor_is_optional_for_other_roles(): void
+    {
+        $this->actingAs($this->userWithRole(Role::Editor, twoFactor: false));
+
+        $this->get('/admin/posts')->assertOk();
+    }
+
+    public function test_two_factor_secrets_are_encrypted_and_hidden(): void
+    {
+        $user = $this->userWithRole(Role::Admin);
+        $user->saveAppAuthenticationRecoveryCodes(['code-secret']);
+        $row = DB::table('users')->find($user->id);
+
+        $this->assertStringNotContainsString('JBSWY3DPEHPK3PXP', $row->app_authentication_secret);
+        $this->assertStringNotContainsString('code-secret', $row->app_authentication_recovery_codes);
+        $this->assertArrayNotHasKey('app_authentication_secret', $user->fresh()->toArray());
+        $this->assertArrayNotHasKey('app_authentication_recovery_codes', $user->fresh()->toArray());
+    }
+
+    public function test_preview_shows_a_draft_without_caching_or_indexing_it(): void
+    {
+        $post = Post::factory()->create(['title' => ['en' => 'Draft title', 'fr' => 'Titre du brouillon']]);
+        $this->actingAs($this->userWithRole(Role::Editor));
+
+        $response = $this->get("/preview/news/{$post->id}")
+            ->assertOk()
+            ->assertSee('Draft title')
+            ->assertSee('Aperçu réservé')
+            ->assertSee('noindex, nofollow', false)
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+
+        $this->get("/preview/news/{$post->id}?locale=fr")->assertSee('Titre du brouillon');
+        $this->get("/preview/news/{$post->id}?locale=xx")->assertSee('Draft title');
+        $this->get("/news/{$post->slug}")->assertNotFound();
+    }
+}
