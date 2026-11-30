@@ -108,7 +108,8 @@ class SiteContentTest extends TestCase
                 ->assertDontSee('excellenceinternationalschools.com');
         }
 
-        $this->get('/')->assertSee('data-whatsapp="2250102030405"', false)->assertSee('data-email="new@example.com"', false);
+        // Le lien WhatsApp est créé par le serveur, après l'enregistrement.
+        $this->get('/')->assertDontSee('2250102030405');
     }
 
     public function test_unconfirmed_nigeria_campus_is_hidden(): void
@@ -149,7 +150,8 @@ class SiteContentTest extends TestCase
         $this->get('/')->assertDontSee('id="whatsapp-method"', false)->assertSee('value="email" checked', false);
 
         $campus->update(['whatsapp' => '2250102030405', 'email' => null]);
-        $this->get('/')->assertSee('id="whatsapp-method"', false)->assertDontSee('id="email-method"', false);
+        // L'e-mail reste proposé : le message est enregistré sur le site.
+        $this->get('/')->assertSee('id="whatsapp-method"', false)->assertSee('id="email-method"', false);
 
         $campus->update(['whatsapp' => null]);
         $this->get('/')->assertDontSee('id="contact-form"', false)->assertDontSee('href="#contact"', false)->assertSee('id="maps"', false);

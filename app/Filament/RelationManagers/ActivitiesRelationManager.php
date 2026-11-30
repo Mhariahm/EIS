@@ -50,6 +50,7 @@ class ActivitiesRelationManager extends RelationManager
         'features' => 'points forts',
         'content' => 'textes',
         'value' => 'valeur',
+        'handled_by' => 'personne responsable',
         'campus_id' => 'campus',
         'starts_on' => 'début',
         'ends_on' => 'fin',

@@ -8,10 +8,12 @@ use App\Models\AcademicYear;
 use App\Models\AdmissionItem;
 use App\Models\CalendarEvent;
 use App\Models\Campus;
+use App\Models\ContactMessage;
 use App\Models\GalleryAlbum;
 use App\Models\GalleryPhoto;
 use App\Models\GradeLevel;
 use App\Models\NewsCategory;
+use App\Models\NewsletterSubscriber;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Program;
@@ -56,6 +58,7 @@ class AccessTest extends TestCase
         $setting = Setting::value('id');
         $campus = Campus::create(['name' => ['en' => 'Test'], 'slug' => 'test', 'country' => 'CI'])->id;
         $year = AcademicYear::create(['campus_id' => $campus, 'label' => '2026-2027', 'starts_on' => '2026-09-14', 'ends_on' => '2027-09-10'])->id;
+        $message = ContactMessage::factory()->create()->id;
         $school = in_array($role, [Role::Admin, Role::Secretary], true);
 
         $pages = [
@@ -75,6 +78,10 @@ class AccessTest extends TestCase
             '/admin/pages' => $content || $school,
             "/admin/pages/{$page}/edit" => $content,
             "/admin/pages/{$schoolPage}/edit" => $content || $school,
+            '/admin/contact-messages' => $school,
+            "/admin/contact-messages/{$message}/edit" => $school,
+            '/admin/contact-messages/create' => false,
+            '/admin/newsletter-subscribers' => $users,
             '/admin/academic-years' => $school,
             '/admin/academic-years/create' => $school,
             "/admin/academic-years/{$year}/edit" => $school,
@@ -138,6 +145,18 @@ class AccessTest extends TestCase
             $this->assertSame($school, $user->can('update', new $model), "{$model} update");
             $this->assertFalse($user->can('deleteAny', $model));
         }
+
+        foreach (['view', 'update', 'delete'] as $action) {
+            $this->assertSame($school, $user->can($action, new ContactMessage), "message {$action}");
+        }
+
+        $this->assertSame($school, $user->can('export', ContactMessage::class));
+        $this->assertFalse($user->can('create', ContactMessage::class));
+        $this->assertSame($users, $user->can('viewAny', NewsletterSubscriber::class));
+        $this->assertSame($users, $user->can('export', NewsletterSubscriber::class));
+        $this->assertSame($users, $user->can('delete', new NewsletterSubscriber));
+        $this->assertFalse($user->can('create', NewsletterSubscriber::class));
+        $this->assertFalse($user->can('update', new NewsletterSubscriber));
 
         foreach (Page::SCHOOL as $key) {
             $this->assertSame($content || $school, $user->can('update', new Page(['key' => $key])));

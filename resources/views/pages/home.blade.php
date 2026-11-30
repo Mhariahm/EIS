@@ -2,8 +2,7 @@
     $campus = $site->campus();
     $seoTitle = $page->text('seo_title') ?? $site->name();
     $seoDescription = $page->text('seo_description') ?? $site->translated('footer_description') ?? $site->name();
-    $hasWhatsApp = filled($campus?->whatsapp);
-    $hasEmail = filled($campus?->email);
+    $canContact = $site->canContact();
     $highlights = data_get($page->content, app()->getLocale().'.about_highlights');
     $highlights = is_array($highlights) ? array_values(array_filter($highlights, 'is_string')) : [];
     $hasAbout = filled($page->text('about_title')) || filled($page->text('about_body'));
@@ -56,7 +55,7 @@
 
                     <div class="hero-actions">
                         <div class="cta-buttons">
-                            @if ($hasWhatsApp || $hasEmail)
+                            @if ($canContact)
                             <a href="#contact" class="cta-btn primary">
                                 <i class="fas fa-graduation-cap"></i>
                                 <span data-translate="hero.cta.apply">Apply Now</span>
@@ -68,7 +67,7 @@
                                 <span data-translate="hero.cta.visit">Schedule Visit</span>
                             </a>
                             @endif
-                            @if ($hasWhatsApp || $hasEmail)
+                            @if ($canContact)
                             <a href="#contact" class="cta-btn outline">
                                 <i class="fas fa-envelope"></i>
                                 <span data-translate="hero.cta.contact">Contact Us</span>
@@ -146,7 +145,7 @@
                                     </div>
                                 @endif
 
-                                @if ($hasWhatsApp || $hasEmail)
+                                @if ($canContact)
                                     <a href="#contact" class="about-cta">
                                         Learn More About EIS
                                         <i class="fas fa-arrow-right"></i>
@@ -212,115 +211,14 @@
             @if ($campus)
             <section class="contact-location-section">
                 <div class="contact-location-container">
-                    @if ($hasWhatsApp || $hasEmail)
+                    @if ($canContact)
                     <div class="contact-form-container" id="contact">
                         <div class="form-header">
                             <x-text tag="h2" :values="$page->translations('contact_title')" class="form-title" />
                             <x-text tag="p" :values="$page->translations('contact_subtitle')" class="form-subtitle" />
                         </div>
 
-                        <form class="contact-form" id="contact-form" data-school="{{ $site->name() }}" data-whatsapp="{{ $campus->whatsapp }}" data-email="{{ $campus->email }}">
-                            <div class="form-group communication-method">
-                                <label class="method-label">
-                                    <i class="fas fa-paper-plane"></i>
-                                    <span data-translate="contact.method.question">How would you like to send your message?</span>
-                                </label>
-                                <div class="method-options">
-                                    @if ($hasWhatsApp)
-                                    <div class="method-option">
-                                        <input type="radio" id="whatsapp-method" name="communication-method" value="whatsapp" checked>
-                                        <label for="whatsapp-method" class="method-card whatsapp-card">
-                                            <div class="method-icon">
-                                                <i class="fab fa-whatsapp"></i>
-                                            </div>
-                                            <div class="method-content">
-                                                <h4 data-translate="contact.method.whatsapp.title">WhatsApp</h4>
-                                                <p data-translate="contact.method.whatsapp.description">Instant messaging for immediate response</p>
-                                                <span class="method-badge" data-translate="contact.method.whatsapp.badge">Recommended</span>
-                                            </div>
-                                        </label>
-                                    </div>
-                                    @endif
-                                    @if ($hasEmail)
-                                    <div class="method-option">
-                                        <input type="radio" id="email-method" name="communication-method" value="email" @checked(! $hasWhatsApp)>
-                                        <label for="email-method" class="method-card email-card">
-                                            <div class="method-icon">
-                                                <i class="fas fa-envelope"></i>
-                                            </div>
-                                            <div class="method-content">
-                                                <h4 data-translate="contact.method.email.title">Email</h4>
-                                                <p data-translate="contact.method.email.description">Traditional email communication</p>
-                                            </div>
-                                        </label>
-                                    </div>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="name">
-                                        <i class="fas fa-user"></i>
-                                        <span data-translate="contact.form.name.label">Full Name</span>
-                                    </label>
-                                    <input type="text" id="name" name="name" data-translate-placeholder="contact.form.name.placeholder" placeholder="Enter your full name" required>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="email">
-                                        <i class="fas fa-envelope"></i>
-                                        Email Address
-                                    </label>
-                                    <input type="email" id="email" name="email" placeholder="your.email@example.com" required>
-                                </div>
-            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="phone">
-                                        <i class="fas fa-phone"></i>
-                                        Phone Number
-                                    </label>
-                                    <input type="tel" id="phone" name="phone" placeholder="+225 XX XX XX XX">
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="category">
-                                        <i class="fas fa-users"></i>
-                                        I am a...
-                                    </label>
-                        <select id="category" name="category" required>
-                                        <option value="">Please select</option>
-                            <option value="parent">Parent</option>
-                            <option value="student">Future Student</option>
-                            <option value="partner">Partner</option>
-                            <option value="other">Other</option>
-                        </select>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="subject">
-                                    <i class="fas fa-tag"></i>
-                                    Subject
-                                </label>
-                                <input type="text" id="subject" name="subject" placeholder="e.g., Admission Inquiry, General Question" required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="message">
-                                    <i class="fas fa-comment"></i>
-                                    Message
-                                </label>
-                                <textarea id="message" name="message" placeholder="Please tell us how we can help you..." required></textarea>
-                            </div>
-
-                            <button type="submit" class="submit-btn" id="submit-btn">
-                                <i class="fab fa-whatsapp" id="submit-icon"></i>
-                                <span id="submit-text">Send via WhatsApp</span>
-                            </button>
-                    </form>
+                        <x-contact-form :site="$site" />
                 </div>
 
                     @endif

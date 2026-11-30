@@ -177,8 +177,8 @@ Les champs marqués 🌐 sont traduisibles (JSON par langue) **dès la première
 | `grade_levels` | name 🌐, subtitle 🌐, description 🌐, icon, position, is_published | Classes |
 | `campus_grade_level` | campus_id, grade_level_id | Classes proposées par campus |
 | `admission_items` | campus_id (vide = tous), type (`step`, `document`, `next_step`), title 🌐, description 🌐, items 🌐, position, is_published | Étapes, documents et suite de l'admission |
-| `contact_messages` | campus_id (facultatif), name, email, phone, category, subject, message, channel, status, handled_by, handled_at | Messages reçus |
-| `newsletter_subscribers` | email (unique), locale, token_hash, confirmed_at, unsubscribed_at | Newsletter, avec confirmation par e-mail |
+| `contact_messages` | campus_id (facultatif), name, email, phone, category, subject, message, channel, status, handled_by, handled_at, notified_at, notification_failed_at | Messages reçus |
+| `newsletter_subscribers` | email (unique), locale, token_hash, token_created_at, confirmed_at, unsubscribed_at | Newsletter, avec confirmation par e-mail |
 
 S'y ajoutent les tables de Laravel et des paquets : `users`, `media`, rôles et permissions, `activity_log`, tâches et cache.
 
@@ -354,12 +354,35 @@ Les frais et le formulaire d'inscription en ligne **restent désactivés**. Le f
 
 ### Lot 5 : contact et newsletter
 
-- [ ] Valider et **enregistrer chaque message avant** d'envoyer l'e-mail par la file d'attente, avec de nouvelles tentatives en cas d'échec.
-- [ ] Si le visiteur choisit WhatsApp, enregistrer sa demande puis lui proposer un lien WhatsApp prérempli. L'ouverture du lien ne prouve pas que le message a été envoyé. L'API WhatsApp Business n'est pas nécessaire.
-- [ ] Protéger les formulaires : CSRF, champ piège et limite de fréquence. N'ajouter un CAPTCHA que si c'est nécessaire.
-- [ ] Créer la boîte de réception : statut, personne responsable, recherche, export CSV protégé contre l'injection de formules.
-- [ ] Gérer l'inscription à la newsletter : confirmation par e-mail, désinscription, export. L'envoi des campagnes se fera avec un service externe.
-- [ ] Afficher l'information sur les données personnelles et supprimer automatiquement les messages après la durée validée.
+- [x] Valider et **enregistrer chaque message avant** d'envoyer l'e-mail par la file d'attente. Cinq essais en un peu plus de 2 h 30 ; en cas d'échec, la boîte de réception le signale et permet de renvoyer l'alerte.
+- [x] Si le visiteur choisit WhatsApp, enregistrer sa demande puis lui proposer un lien prérempli. L'ouverture du lien ne prouve pas que le message a été envoyé.
+- [x] Protéger les formulaires : CSRF, champ piège et limite de fréquence. Pas de CAPTCHA pour l'instant.
+- [x] Créer la boîte de réception : statut, personne responsable, recherche, export CSV protégé contre l'injection de formules.
+- [x] Gérer l'inscription à la newsletter : confirmation par e-mail, désinscription, export. L'envoi des campagnes se fera avec un service externe.
+- [x] Afficher l'information sur les données personnelles et supprimer automatiquement les anciens messages.
+- [ ] Choisir et configurer le service d'e-mail, puis vérifier la réception avec `php artisan eis:test-mail ADRESSE`.
+- [ ] Indiquer l'adresse de réception dans les réglages, et vérifier que quelqu'un la consulte.
+- [ ] **Faire confirmer la durée de conservation** (12 mois par défaut, `MESSAGE_RETENTION_MONTHS`) et les textes sur les données personnelles, puis publier la politique de confidentialité (décision 6).
+- [ ] Vérifier l'intégration continue sur GitHub. Ses étapes passent en local avec PHP 8.4 et MySQL 8.4.13.
+
+**Choix faits pendant le lot**
+
+- Les formulaires fonctionnent sans JavaScript. S'il y a plusieurs campus, le visiteur choisit le sien.
+- Les alertes vont à l'adresse des réglages, sinon à celle du campus choisi, sinon à celle du campus principal. Les e-mails sont en texte simple.
+- Limites par adresse IP : 5 messages en 10 minutes et 30 par jour, et 5 inscriptions en 10 minutes. La newsletter est aussi limitée à 3 demandes par heure pour une même adresse e-mail. Les adresses IP ne sont pas enregistrées avec les messages.
+- Le texte d'un message ne peut pas être modifié. L'historique enregistre seulement le statut et la personne responsable, sans texte ni coordonnées.
+- Les messages sont réservés à l'administrateur et au secrétariat, les abonnés à l'administrateur. Chaque export est enregistré en base (auteur, date et nombre de lignes), mais cette liste n'est pas encore visible dans l'administration.
+- La confirmation et la désinscription demandent un clic sur un bouton, car des antivirus ouvrent automatiquement les liens. Le lien de confirmation est valable 7 jours et ne sert qu'une fois. La réponse du site ne révèle pas si une adresse est déjà inscrite.
+- L'export des abonnés contient un lien de désinscription personnel, à ajouter à chaque campagne. **Changer `APP_KEY` sans précaution rend ces liens invalides.** Elle protège aussi la double authentification.
+- `notified_at`, `notification_failed_at` et `token_created_at` ont été ajoutés. Les inscriptions non confirmées sont supprimées après 7 jours. Les désinscriptions sont supprimées après la même durée que les messages.
+
+**À traiter avant la mise en ligne**
+
+- La suppression automatique concerne la base du site. Prévoir aussi celle des **copies dans la messagerie de l'école, les exports et les sauvegardes**.
+- Vérifier que cron fonctionne : il envoie les e-mails et supprime les anciennes données.
+- Ne pas utiliser `MAIL_MAILER=log` en production : aucun e-mail ne partirait, et les messages seraient copiés dans le journal.
+- Si un proxy ou un CDN est placé devant le site, configurer les proxys de confiance. Sinon, tous les visiteurs pourraient partager la même limite.
+- Expliquer à l'équipe que l'adresse d'un visiteur n'est pas vérifiée, et comment répondre à une demande d'accès ou de suppression.
 
 **Terminé quand :** un message reste enregistré si le serveur d'e-mail est en panne, et les tests couvrent la limite de fréquence, la confirmation et la désinscription.
 
@@ -424,11 +447,12 @@ Sans autre choix, la recommandation s'applique. **Les conditions de l'offre d'h�
 
 ## 9. Prochaine étape
 
-Le code des **lots 1 à 4** est prêt. Pour terminer le lot 4, il faut **le calendrier 2026-2027 de chaque campus**, ainsi que les réponses aux questions C1 à C3, C12 et C13. Le secrétariat devra ensuite saisir et publier ce calendrier. Il faut aussi :
+Le code des **lots 1 à 5** est prêt. Il faut maintenant :
 
-- faire passer l'intégration continue des quatre lots sur GitHub ;
-- vérifier l'offre mutualisée ;
-- choisir les contenus de `main` à reprendre ;
-- nommer un responsable et envoyer le [questionnaire](questions-ecole.md).
+- **faire passer l'intégration continue des cinq lots sur GitHub** ;
+- choisir le service d'e-mail, l'adresse de réception et la durée de conservation, et préparer la politique de confidentialité ;
+- obtenir le calendrier 2026-2027 de chaque campus et les réponses au [questionnaire](questions-ecole.md) ;
+- faire tester l'administration par l'équipe ;
+- vérifier l'offre mutualisée et choisir les contenus de `main` à reprendre.
 
-Avant le lot 5, il faut aussi choisir le service d'envoi des e-mails, l'adresse qui recevra les messages et leur durée de conservation.
+Pour le lot 6, l'école doit fournir ou relire les textes français.

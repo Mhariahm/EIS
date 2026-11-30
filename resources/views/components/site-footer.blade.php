@@ -116,15 +116,7 @@
                         @endforeach
                     </div>
                 @endif
-                <div class="newsletter">
-                    <h5>Stay Updated</h5>
-                    <form class="newsletter-form">
-                        <input type="email" placeholder="Enter your email">
-                        <button type="submit" aria-label="Subscribe to newsletter">
-                            <i class="fas fa-paper-plane"></i>
-                        </button>
-                    </form>
-                </div>
+                <x-newsletter-form />
             </div>
         </div>
     </div>

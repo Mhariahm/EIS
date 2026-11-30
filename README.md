@@ -100,6 +100,8 @@ The administration is at `/admin`. Administrators must set up two-factor authent
 
 Images are converted to WebP by the queue. `php artisan dev` runs it locally. In production, run `php artisan schedule:run` every minute with cron, and create the roles, pages and settings with `php artisan db:seed --force` (with `APP_ENV=production`, no demo content is added).
 
+Contact messages are saved before any email is sent. By default, emails are only written to the log (`MAIL_MAILER=log`). To send real ones, set the `MAIL_*` values in `.env`, then run `php artisan eis:test-mail you@example.com`. Messages are deleted after `MESSAGE_RETENTION_MONTHS` (12 by default). Never change `APP_KEY` in production without a plan: it protects two-factor authentication and newsletter unsubscribe links.
+
 Original images are private (`storage/app/originals`, to include in backups). Only their WebP copies, without hidden data such as GPS positions, are public. If the site has images uploaded before lot 3, run `php artisan eis:protect-originals` once. PHP needs `memory_limit` 256M or more (including for cron), `upload_max_filesize` 8M and `post_max_size` 16M or more.
 
 Run the checks with `vendor/bin/pint --test` and `php artisan test`.

@@ -108,9 +108,18 @@ class Site
         return $this->selected === null || $this->selected->is($this->campuses()->first());
     }
 
+    /** @return Collection<int, Campus> Campus publiés qui ont un WhatsApp ou un e-mail */
+    public function contactCampuses(): Collection
+    {
+        return $this->campuses()
+            ->filter(fn (Campus $campus): bool => filled($campus->whatsapp) || filled($campus->email))
+            ->values();
+    }
+
+    /** Le formulaire enregistre les messages : il suffit qu'un campus puisse être contacté. */
     public function canContact(): bool
     {
-        return filled($this->campus()?->whatsapp) || filled($this->campus()?->email);
+        return $this->contactCampuses()->isNotEmpty();
     }
 
     /** @return array<string, array{url: string, label: string, icon: string}> */

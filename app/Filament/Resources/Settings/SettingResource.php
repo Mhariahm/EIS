@@ -43,7 +43,7 @@ class SettingResource extends Resource
             Section::make('École')->columnSpanFull()->schema([
                 TextInput::make('value.name')->label('Nom de l\'école')->required()->maxLength(100),
                 ImageUpload::make(Setting::LOGO, 'Logo')->helperText('JPEG, PNG ou WebP, 5 Mo au maximum. Vide : le logo actuel est utilisé.'),
-                TextInput::make('value.notification_email')->label('E-mail de notification')->helperText('Recevra les messages du formulaire à partir du lot 5. Jamais affiché sur le site.')->email()->maxLength(255),
+                TextInput::make('value.notification_email')->label('E-mail de notification')->helperText('Reçoit les messages du formulaire. Vide : l\'e-mail du campus choisi est utilisé. Jamais affiché sur le site.')->email()->maxLength(255),
             ]),
             Tabs::make('Pied de page')->columnSpanFull()->tabs(array_map(
                 fn (string $locale, string $label): Tab => Tab::make($label)->schema([
