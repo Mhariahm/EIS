@@ -30,12 +30,12 @@
             <li class="nav-item">
                 <a href="{{ route('gallery.index') }}" class="nav-link" data-translate="nav.gallery">Gallery</a>
             </li>
-            @if ($site->canContact())
+            @if ($site->canContact() && $site->showsHomeCampus())
             <li class="nav-item">
                 <a href="{{ $base }}#contact" class="nav-link" data-translate="nav.contact">Contact</a>
             </li>
             @endif
-            @if ($site->campus())
+            @if ($site->campus() && $site->showsHomeCampus())
             <li class="nav-item">
                 <a href="{{ $base }}#maps" class="nav-link" data-translate="nav.location">Location</a>
             </li>

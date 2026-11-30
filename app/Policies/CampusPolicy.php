@@ -5,7 +5,7 @@ namespace App\Policies;
 use App\Models\Campus;
 use App\Models\User;
 
-/** Réservé aux administrateurs. Le campus principal ne peut pas être supprimé. */
+/** Réservé aux administrateurs. Le campus principal et un campus utilisé ne peuvent pas être supprimés. */
 class CampusPolicy
 {
     public function viewAny(User $user): bool
@@ -40,6 +40,10 @@ class CampusPolicy
 
     public function delete(User $user, Campus $campus): bool
     {
-        return $user->isAdmin() && ! $campus->is_primary;
+        return $user->isAdmin()
+            && ! $campus->is_primary
+            && $campus->academicYears()->doesntExist()
+            && $campus->gradeLevels()->doesntExist()
+            && $campus->admissionItems()->doesntExist();
     }
 }

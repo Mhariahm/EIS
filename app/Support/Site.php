@@ -23,7 +23,11 @@ class Site
 
     private ?Setting $settings = null;
 
-    private ?Page $home = null;
+    /** @var array<string, Page> */
+    private array $pages = [];
+
+    /** Campus choisi par le visiteur sur la page affichée. */
+    private ?Campus $selected = null;
 
     /** @var ?Collection<int, Campus> */
     private ?Collection $campuses = null;
@@ -58,9 +62,14 @@ class Site
         return $this->settings()->imageUrl(Setting::LOGO, 'large') ?? asset($default);
     }
 
+    public function page(string $key): Page
+    {
+        return $this->pages[$key] ??= Page::with('media')->where('key', $key)->first() ?? new Page;
+    }
+
     public function home(): Page
     {
-        return $this->home ??= Page::with('media')->where('key', Page::HOME)->first() ?? new Page;
+        return $this->page(Page::HOME);
     }
 
     /** @return Collection<int, Campus> */
@@ -69,10 +78,34 @@ class Site
         return $this->campuses ??= Campus::query()->published()->get()->sortByDesc('is_primary')->values();
     }
 
-    /** Campus principal, ou à défaut le premier campus publié. */
+    /** Campus choisi, sinon campus principal, sinon premier campus publié. */
     public function campus(): ?Campus
     {
-        return $this->campuses()->first();
+        return $this->selected ?? $this->campuses()->first();
+    }
+
+    /**
+     * Choisit le campus de la page. Ses coordonnées remplacent alors celles du
+     * campus principal dans l'en-tête et le pied de page.
+     *
+     * @param  Collection<int, Campus>  $available
+     */
+    public function selectCampus(mixed $slug, Collection $available): ?Campus
+    {
+        if ($slug === null || $slug === '') {
+            return $this->selected = $available->first();
+        }
+
+        $campus = is_string($slug) ? $available->firstWhere('slug', $slug) : null;
+        abort_if($campus === null, 404);
+
+        return $this->selected = $campus;
+    }
+
+    /** Le formulaire et la carte de l'accueil concernent le premier campus. */
+    public function showsHomeCampus(): bool
+    {
+        return $this->selected === null || $this->selected->is($this->campuses()->first());
     }
 
     public function canContact(): bool

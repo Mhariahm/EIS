@@ -43,6 +43,12 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->hasAnyRole([Role::Admin, Role::Editor]);
     }
 
+    /** Calendrier et admissions. */
+    public function canManageSchool(): bool
+    {
+        return $this->hasAnyRole([Role::Admin, Role::Secretary]);
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->hasAnyRole(Role::cases());

@@ -11,16 +11,22 @@
     $base = $isHome ? '' : route('home');
     $campus = $site->campus();
     $email = $admissions ? ($campus?->admissions_email ?: $campus?->email) : $campus?->email;
+    // Le formulaire de l'accueil écrit au campus principal : pour un autre campus, on utilise son e-mail.
+    $ctaUrl = match (true) {
+        ! $site->showsHomeCampus() => filled($email) ? 'mailto:'.$email : null,
+        $site->canContact() => $base.'#contact',
+        default => null,
+    };
     $legalPages = $site->legalPages();
     $socials = $site->socials();
 @endphp
 <footer class="main-footer">
-    @if (filled($ctaTitle) && $site->canContact())
+    @if (filled($ctaTitle) && $ctaUrl)
         <div class="footer-cta">
             <div class="cta-content">
                 <h3>{{ $ctaTitle }}</h3>
                 <p>{{ $ctaText }}</p>
-                <a href="{{ $base }}#contact" class="cta-button">
+                <a href="{{ $ctaUrl }}" class="cta-button">
                     <i class="fas {{ $ctaIcon }}"></i>
                     {{ $ctaLabel }}
                 </a>
@@ -67,10 +73,10 @@
                         <li><a href="#home"><i class="fas fa-home"></i> Home</a></li>
                         <li><a href="#programs"><i class="fas fa-graduation-cap"></i> Programs</a></li>
                         <li><a href="{{ route('gallery.index') }}"><i class="fas fa-images"></i> Gallery</a></li>
-                        @if ($site->canContact())
+                        @if ($site->canContact() && $site->showsHomeCampus())
                             <li><a href="#contact"><i class="fas fa-envelope"></i> Contact</a></li>
                         @endif
-                        @if ($campus)
+                        @if ($campus && $site->showsHomeCampus())
                             <li><a href="#maps"><i class="fas fa-map-marker-alt"></i> Location</a></li>
                         @endif
                     @else
@@ -89,10 +95,10 @@
                         <li><a href="{{ route('admissions') }}"><i class="fas fa-file-alt"></i> Admissions</a></li>
                     @else
                         <li><a href="{{ route('gallery.index') }}"><i class="fas fa-images"></i> Gallery</a></li>
-                        @if ($site->canContact())
+                        @if ($site->canContact() && $site->showsHomeCampus())
                             <li><a href="{{ $base }}#contact"><i class="fas fa-envelope"></i> Contact</a></li>
                         @endif
-                        @if ($campus)
+                        @if ($campus && $site->showsHomeCampus())
                             <li><a href="{{ $base }}#maps"><i class="fas fa-map-marker-alt"></i> Location</a></li>
                         @endif
                     @endif

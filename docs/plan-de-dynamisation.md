@@ -63,6 +63,8 @@ Ces points ne doivent pas être importés en base sans validation.
 | C9 | L'accueil contient un bloc de texte masqué, destiné aux moteurs de recherche. | Le supprimer au lot 0 et reprendre les informations utiles dans du texte visible, une fois validées (lot 3). |
 | C10 | Les adresses e-mail ont changé de domaine. | Les nouvelles adresses sont-elles actives ? |
 | C11 | Les icônes des réseaux sociaux n'ont pas de lien. | Quels sont les liens officiels ? |
+| C12 | Le calendrier 2025-2026 contient des dates contradictoires. | Quelles sont les bonnes dates ? (détail dans le [questionnaire](questions-ecole.md)) |
+| C13 | Les admissions demandent de remplir un formulaire en ligne qui n'existe plus. | Comment les familles doivent-elles s'inscrire ? |
 
 ## 3. Architecture retenue
 
@@ -169,9 +171,9 @@ Les champs marqués 🌐 sont traduisibles (JSON par langue) **dès la première
 | `posts` | category_id, author_id, type (`news`, `event`, `video`), slug, title 🌐, excerpt 🌐, body 🌐, image_alt 🌐, event_starts_at, event_ends_at, youtube_id, is_featured, status, published_at | Actualités, événements et vidéos |
 | `gallery_albums` | slug, title 🌐, position, is_published | Albums de la galerie |
 | `gallery_photos` | album_id, alt 🌐, caption 🌐, position | Photos de la galerie ; fichiers dans `media` |
-| `academic_years` | campus_id, label, starts_on, ends_on, is_current, is_published | Calendrier par campus |
-| `academic_terms` | academic_year_id, name 🌐, starts_on, ends_on, position | Trimestres |
-| `calendar_events` | academic_year_id, academic_term_id (facultatif), type (`key_date`, `holiday`, `break`, `exam`), category (facultatif), title 🌐, description 🌐, starts_on, ends_on, is_tentative | Dates clés, jours fériés, vacances, examens |
+| `academic_years` | campus_id, label, starts_on, ends_on, is_confirmed, is_current, is_published | Calendrier par campus |
+| `academic_terms` | academic_year_id, name 🌐, starts_on, ends_on, is_confirmed | Trimestres |
+| `calendar_events` | academic_year_id, academic_term_id (facultatif), type (`key_date`, `period`, `activity`, `holiday`, `break`, `exam`), category (facultatif), title 🌐, description 🌐, starts_on, ends_on, is_tentative, is_confirmed | Dates clés, périodes, activités, jours fériés, vacances, examens |
 | `grade_levels` | name 🌐, subtitle 🌐, description 🌐, icon, position, is_published | Classes |
 | `campus_grade_level` | campus_id, grade_level_id | Classes proposées par campus |
 | `admission_items` | campus_id (vide = tous), type (`step`, `document`, `next_step`), title 🌐, description 🌐, items 🌐, position, is_published | Étapes, documents et suite de l'admission |
@@ -195,7 +197,7 @@ S'y ajoutent les tables de Laravel et des paquets : `users`, `media`, rôles et 
 |---|---|
 | Administrateur | Tout : utilisateurs, réglages, campus, historique, export des abonnés |
 | Éditeur | Contenus, publication et médias |
-| Secrétariat | Messages de contact, calendrier et admissions |
+| Secrétariat | Messages de contact, calendrier et admissions (dont les textes de ces deux pages) |
 
 Il n'y a pas d'inscription publique : l'administrateur crée les comptes. La double authentification est obligatoire pour les administrateurs. Les policies contrôlent chaque action côté serveur ; masquer un bouton ne suffit pas.
 
@@ -322,11 +324,29 @@ Ce premier module va de la base de données à l'affichage public. Il sert à va
 
 ### Lot 4 : calendrier et admissions
 
-- [ ] Créer les années, les trimestres et les événements par campus, avec contrôle de la cohérence des dates.
-- [ ] Ajouter une action « Préparer l'année suivante » : elle copie la structure **en brouillon**, et toutes les dates restent à vérifier (les fêtes islamiques changent chaque année).
-- [ ] Afficher le calendrier avec un sélecteur de campus si plusieurs calendriers sont publiés.
-- [ ] Créer les classes, les étapes et les documents d'admission par campus.
-- [ ] Saisir le calendrier 2026-2027 fourni par l'école.
+- [x] Créer les années, les trimestres et les dates par campus, avec contrôle de leur cohérence.
+- [x] Ajouter l'action « Préparer l'année suivante » : elle copie la structure **en brouillon**, et toutes les dates restent à vérifier (les fêtes islamiques changent chaque année).
+- [x] Afficher le calendrier avec un choix de campus si plusieurs calendriers sont publiés.
+- [x] Créer les classes, les étapes et les documents d'admission par campus, et rendre modifiables les textes et l'image des deux pages.
+- [ ] Saisir le calendrier 2026-2027 fourni par l'école (C7). **Il n'a pas encore été reçu.**
+- [ ] Faire préparer et publier une année par le secrétariat, sans aide.
+- [ ] Vérifier l'intégration continue sur GitHub. Ses étapes passent en local avec PHP 8.4 et MySQL 8.4.13.
+
+**Choix faits pendant le lot**
+
+- Une année se publie avec un bouton, et non avec un interrupteur. La publication est refusée si :
+  - il n'y a aucun trimestre ;
+  - une date n'est pas vérifiée ou sort de l'année ;
+  - deux trimestres ou deux années se chevauchent ;
+  - un texte anglais manque ou un texte mentionne une autre année.
+- Une fois publiée, l'année remplace l'ancienne sur son campus. L'ancienne reste archivée. La base de données garantit qu'il n'y a qu'une année en cours par campus.
+- `is_confirmed` (« Dates et textes vérifiés ») a été ajouté aux années, trimestres et dates. Deux types de dates ont été ajoutés : période de cours et activité. Les trimestres sont classés par date, sans champ `position`.
+- L'année doit inclure les vacances de fin d'année. Une fois créée, elle ne peut plus changer de campus.
+- Sur la page d'un autre campus, ses coordonnées remplacent celles du campus principal, et le bouton de contact utilise son e-mail.
+- Une classe doit être rattachée à au moins un campus pour apparaître. Une information d'admission sans campus apparaît sur **tous les campus**.
+- Le secrétariat gère le calendrier, les classes et les admissions, ainsi que les textes de ces deux pages uniquement. L'éditeur peut aussi modifier ces textes, mais pas les dates, les classes ni les informations d'admission.
+- Le « 100 % Graduation Rate » a été retiré. La page des admissions utilise les mêmes chiffres clés que l'accueil (C8). Les frais et le formulaire d'inscription restent désactivés.
+- En local, le calendrier 2025-2026 et les admissions sont rattachés à Abidjan **seulement pour la démonstration**. L'école doit confirmer le campus (C3). L'Eid-ul-Maulud du 5 septembre 2025 n'est pas repris, car il précède l'année scolaire (C12).
 
 **Terminé quand :** le secrétariat prépare et publie une année sans développeur, et aucun contenu d'un campus n'apparaît sur un autre.
 
@@ -404,4 +424,11 @@ Sans autre choix, la recommandation s'applique. **Les conditions de l'offre d'h�
 
 ## 9. Prochaine étape
 
-Le code des **lots 1 à 3** est prêt. Il faut maintenant faire passer l'intégration continue sur GitHub et faire tester l'administration par l'équipe. Avant le lot 4, il faut surtout obtenir **le calendrier 2026-2027 et les réponses sur les campus et les niveaux (C1 à C3, C7)**. Il faut aussi vérifier l'offre mutualisée, choisir les contenus de `main` à reprendre, nommer un responsable et envoyer le [questionnaire](questions-ecole.md).
+Le code des **lots 1 à 4** est prêt. Pour terminer le lot 4, il faut **le calendrier 2026-2027 de chaque campus**, ainsi que les réponses aux questions C1 à C3, C12 et C13. Le secrétariat devra ensuite saisir et publier ce calendrier. Il faut aussi :
+
+- faire passer l'intégration continue des quatre lots sur GitHub ;
+- vérifier l'offre mutualisée ;
+- choisir les contenus de `main` à reprendre ;
+- nommer un responsable et envoyer le [questionnaire](questions-ecole.md).
+
+Avant le lot 5, il faut aussi choisir le service d'envoi des e-mails, l'adresse qui recevra les messages et leur durée de conservation.

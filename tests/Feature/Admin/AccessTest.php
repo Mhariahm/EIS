@@ -3,9 +3,14 @@
 namespace Tests\Feature\Admin;
 
 use App\Enums\Role;
+use App\Models\AcademicTerm;
+use App\Models\AcademicYear;
+use App\Models\AdmissionItem;
+use App\Models\CalendarEvent;
 use App\Models\Campus;
 use App\Models\GalleryAlbum;
 use App\Models\GalleryPhoto;
+use App\Models\GradeLevel;
 use App\Models\NewsCategory;
 use App\Models\Page;
 use App\Models\Post;
@@ -47,8 +52,11 @@ class AccessTest extends TestCase
 
         $this->seed(StructureSeeder::class);
         $page = Page::where('key', Page::HOME)->value('id');
+        $schoolPage = Page::where('key', Page::CALENDAR)->value('id');
         $setting = Setting::value('id');
         $campus = Campus::create(['name' => ['en' => 'Test'], 'slug' => 'test', 'country' => 'CI'])->id;
+        $year = AcademicYear::create(['campus_id' => $campus, 'label' => '2026-2027', 'starts_on' => '2026-09-14', 'ends_on' => '2027-09-10'])->id;
+        $school = in_array($role, [Role::Admin, Role::Secretary], true);
 
         $pages = [
             '/admin' => $panel,
@@ -64,8 +72,16 @@ class AccessTest extends TestCase
             '/admin/stats/create' => $content,
             '/admin/testimonials/create' => $content,
             '/admin/gallery-albums/create' => $content,
-            '/admin/pages' => $content,
+            '/admin/pages' => $content || $school,
             "/admin/pages/{$page}/edit" => $content,
+            "/admin/pages/{$schoolPage}/edit" => $content || $school,
+            '/admin/academic-years' => $school,
+            '/admin/academic-years/create' => $school,
+            "/admin/academic-years/{$year}/edit" => $school,
+            '/admin/grade-levels' => $school,
+            '/admin/grade-levels/create' => $school,
+            '/admin/admission-items' => $school,
+            '/admin/admission-items/create' => $school,
             '/admin/campuses' => $users,
             '/admin/campuses/create' => $users,
             "/admin/campuses/{$campus}/edit" => $users,
@@ -77,7 +93,11 @@ class AccessTest extends TestCase
         ];
 
         foreach ($pages as $url => $allowed) {
-            $this->assertSame($allowed ? 200 : 403, $this->get($url)->status(), $url);
+            $status = $this->get($url)->status();
+            $allowed
+                ? $this->assertSame(200, $status, $url)
+                // 404 : la page ne fait pas partie de celles que l'utilisateur peut voir.
+                : $this->assertContains($status, [403, 404], $url);
         }
     }
 
@@ -108,7 +128,25 @@ class AccessTest extends TestCase
             }
         }
 
-        $this->assertSame($content, $user->can('update', new Page));
+        $school = in_array($role, [Role::Admin, Role::Secretary], true);
+
+        foreach ([AcademicYear::class, AcademicTerm::class, CalendarEvent::class, GradeLevel::class, AdmissionItem::class] as $model) {
+            foreach (['viewAny', 'create'] as $action) {
+                $this->assertSame($school, $user->can($action, $model), "{$model} {$action}");
+            }
+
+            $this->assertSame($school, $user->can('update', new $model), "{$model} update");
+            $this->assertFalse($user->can('deleteAny', $model));
+        }
+
+        foreach (Page::SCHOOL as $key) {
+            $this->assertSame($content || $school, $user->can('update', new Page(['key' => $key])));
+        }
+
+        foreach ([Page::HOME, 'privacy'] as $key) {
+            $this->assertSame($content, $user->can('update', new Page(['key' => $key])));
+        }
+
         $this->assertSame($users, $user->can('update', new Setting));
         $this->assertSame($users, $user->can('update', new Campus));
         $this->assertFalse($user->can('delete', new Campus(['is_primary' => true])));

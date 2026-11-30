@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
 
         // Contenus non validés par l'école : jamais en production.
         if (app()->environment('local')) {
-            $this->call([DemoContentSeeder::class, DemoNewsSeeder::class]);
+            $this->call([DemoContentSeeder::class, DemoSchoolSeeder::class, DemoNewsSeeder::class]);
         }
     }
 }

@@ -5,6 +5,7 @@ namespace Tests;
 use App\Enums\Role;
 use App\Models\User;
 use Database\Seeders\DemoContentSeeder;
+use Database\Seeders\DemoSchoolSeeder;
 use Database\Seeders\RoleSeeder;
 use Database\Seeders\StructureSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -44,7 +45,7 @@ abstract class TestCase extends BaseTestCase
         Storage::fake('public');
         Storage::fake('originals');
 
-        $this->seed([StructureSeeder::class, DemoContentSeeder::class]);
+        $this->seed([StructureSeeder::class, DemoContentSeeder::class, DemoSchoolSeeder::class]);
     }
 
     /** Comme sur le vrai site, chaque requête relit les informations communes. */

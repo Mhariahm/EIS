@@ -20,9 +20,18 @@ class Page extends Model implements HasMedia
 
     public const HOME = 'home';
 
+    public const CALENDAR = 'calendar';
+
+    public const ADMISSIONS = 'admissions';
+
+    /** Pages que le secrétariat peut modifier. */
+    public const SCHOOL = [self::CALENDAR, self::ADMISSIONS];
+
     public const HERO = 'hero';
 
     public const ABOUT = 'about';
+
+    public const ADMISSIONS_IMAGE = 'admissions';
 
     /** Pages légales et libellés de leurs liens. */
     public const LEGAL = [
@@ -38,7 +47,7 @@ class Page extends Model implements HasMedia
 
     public static function imageCollections(): array
     {
-        return [self::HERO, self::ABOUT];
+        return [self::HERO, self::ABOUT, self::ADMISSIONS_IMAGE];
     }
 
     /** @return array<string, string> */

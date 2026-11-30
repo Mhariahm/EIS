@@ -24,6 +24,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class PageResource extends Resource
@@ -47,6 +48,7 @@ class PageResource extends Resource
             Tabs::make('Textes')->columnSpanFull()->tabs(array_map(
                 fn (string $locale, string $label): Tab => Tab::make($label)->schema([
                     ...self::homeFields($locale),
+                    ...self::schoolFields($locale),
                     ...self::legalFields($locale),
                 ]),
                 array_keys(self::LOCALES),
@@ -56,7 +58,10 @@ class PageResource extends Resource
                 ImageUpload::make(Page::HERO, 'Image de fond du haut de page')->helperText('Image décorative, recouverte de vert. 5 Mo et 5000 × 5000 pixels au maximum. Vide : l\'image actuelle est utilisée.'),
                 ImageUpload::make(Page::ABOUT, 'Image de la présentation'),
             ]),
-            Toggle::make('is_published')->label('Publier sur le site')->helperText('La page et son lien n\'apparaissent que si le titre et le texte sont remplis.')->visible(fn (?Page $record): bool => ! self::isHome($record)),
+            Section::make('Image')->columnSpanFull()->visible(self::isAdmissions(...))->schema([
+                ImageUpload::make(Page::ADMISSIONS_IMAGE, 'Image de la présentation'),
+            ]),
+            Toggle::make('is_published')->label('Publier sur le site')->helperText('La page et son lien n\'apparaissent que si le titre et le texte sont remplis.')->visible(self::isLegal(...)),
         ]);
     }
 
@@ -85,6 +90,8 @@ class PageResource extends Resource
 
     private const NAMES = [
         Page::HOME => 'Accueil',
+        Page::CALENDAR => 'Calendrier',
+        Page::ADMISSIONS => 'Admissions',
         'privacy' => 'Politique de confidentialité',
         'terms' => 'Conditions d\'utilisation',
         'legal-notice' => 'Mentions légales',
@@ -146,15 +153,67 @@ class PageResource extends Resource
         ]);
     }
 
+    private static function isLegal(?Page $record): bool
+    {
+        return array_key_exists((string) $record?->key, Page::LEGAL);
+    }
+
+    private static function isAdmissions(?Page $record): bool
+    {
+        return $record?->key === Page::ADMISSIONS;
+    }
+
+    /** @return array<int, Component> */
+    private static function schoolFields(string $locale): array
+    {
+        $text = fn (string $field, string $label, int $max = 150): TextInput => TextInput::make("content.{$locale}.{$field}")
+            ->label($label)
+            ->maxLength($max);
+
+        return [
+            Section::make('Textes de la page')
+                ->columns(2)
+                ->visible(fn (?Page $record): bool => in_array($record?->key, Page::SCHOOL, true))
+                ->schema([
+                    $text('subtitle', 'Sous-titre', 200)->columnSpanFull(),
+                    $text('footer_title', 'Invitation en bas de page : titre'),
+                    $text('footer_text', 'Invitation en bas de page : texte', 200),
+                    Textarea::make("content.{$locale}.description")->label('Description pour les moteurs de recherche')->maxLength(200)->rows(2)->columnSpanFull(),
+                ]),
+            Section::make('Présentation et titres des sections')
+                ->columns(2)
+                ->visible(self::isAdmissions(...))
+                ->schema([
+                    $text('intro_title', 'Présentation : titre')->columnSpanFull(),
+                    RichEditor::make("content.{$locale}.intro_body")->label('Présentation : texte')
+                        ->fileAttachments(false)->toolbarButtons(self::TOOLBAR)->columnSpanFull(),
+                    $text('image_alt', 'Description de l\'image', 200)->columnSpanFull(),
+                    $text('steps_title', 'Étapes : titre'),
+                    $text('steps_subtitle', 'Étapes : sous-titre', 200),
+                    $text('classes_title', 'Classes : titre'),
+                    $text('classes_subtitle', 'Classes : sous-titre', 200),
+                    $text('requirements_title', 'Conditions : titre'),
+                    $text('requirements_subtitle', 'Conditions : sous-titre', 200),
+                ]),
+        ];
+    }
+
     /** @return array<int, Component> */
     private static function legalFields(string $locale): array
     {
-        $isLegal = fn (?Page $record): bool => ! self::isHome($record);
+        $isLegal = self::isLegal(...);
 
         return [
             TextInput::make("content.{$locale}.title")->label('Titre')->maxLength(150)->visible($isLegal),
             RichEditor::make("content.{$locale}.body")->label('Texte')->helperText('Texte à faire valider par l\'école avant publication.')
                 ->fileAttachments(false)->toolbarButtons(self::TOOLBAR)->visible($isLegal),
         ];
+    }
+
+    /** Le secrétariat ne voit que les pages qu'il peut modifier. */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()
+            ->unless(auth()->user()?->canManageContent(), fn (Builder $query) => $query->whereIn('key', Page::SCHOOL));
     }
 }

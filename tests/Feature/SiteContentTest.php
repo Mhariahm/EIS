@@ -10,6 +10,7 @@ use App\Models\Stat;
 use App\Models\Testimonial;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoContentSeeder;
+use Database\Seeders\DemoSchoolSeeder;
 use Database\Seeders\StructureSeeder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -48,9 +49,9 @@ class SiteContentTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertDatabaseCount('settings', 1);
-        $this->assertDatabaseCount('pages', 4);
+        $this->assertDatabaseCount('pages', 6);
 
-        foreach (['campuses', 'programs', 'stats', 'testimonials', 'posts'] as $table) {
+        foreach (['campuses', 'programs', 'stats', 'testimonials', 'posts', 'academic_years', 'grade_levels', 'admission_items'] as $table) {
             $this->assertDatabaseCount($table, 0);
         }
 
@@ -71,15 +72,19 @@ class SiteContentTest extends TestCase
         $setting->update(['value' => [...$setting->value, 'name' => 'Edited name']]);
         $media = DB::table('media')->count();
 
-        $this->seed([StructureSeeder::class, DemoContentSeeder::class]);
+        $this->seed([StructureSeeder::class, DemoContentSeeder::class, DemoSchoolSeeder::class]);
 
         $this->get('/')->assertSee('Edited motto')->assertSee('Edited program')->assertSee('edited@example.com')->assertSee('600+')->assertSee('Edited name');
-        $this->assertSame(4, $media);
+        $this->assertSame(5, $media);
         $this->assertDatabaseCount('media', $media);
         $this->assertDatabaseCount('campuses', 2);
         $this->assertDatabaseCount('programs', 3);
         $this->assertDatabaseCount('stats', 3);
         $this->assertDatabaseCount('testimonials', 1);
+        $this->assertDatabaseCount('academic_years', 1);
+        $this->assertDatabaseCount('calendar_events', 34);
+        $this->assertDatabaseCount('grade_levels', 4);
+        $this->assertDatabaseCount('admission_items', 12);
     }
 
     public function test_contact_details_come_from_a_single_place(): void

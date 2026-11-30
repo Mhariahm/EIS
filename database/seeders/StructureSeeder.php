@@ -19,8 +19,8 @@ class StructureSeeder extends Seeder
             ['value' => ['name' => 'Excellence International Schools']],
         );
 
-        foreach ([Page::HOME, ...array_keys(Page::LEGAL)] as $key) {
-            Page::firstOrCreate(['key' => $key], ['is_published' => $key === Page::HOME]);
+        foreach ([Page::HOME, ...Page::SCHOOL, ...array_keys(Page::LEGAL)] as $key) {
+            Page::firstOrCreate(['key' => $key], ['is_published' => ! array_key_exists($key, Page::LEGAL)]);
         }
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AdmissionsController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalPageController;
@@ -9,8 +11,8 @@ use App\Models\Page;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
-Route::view('/academic-calendar', 'pages.academic-calendar')->name('academic-calendar');
-Route::view('/admissions', 'pages.admissions')->name('admissions');
+Route::get('/academic-calendar', CalendarController::class)->name('academic-calendar');
+Route::get('/admissions', AdmissionsController::class)->name('admissions');
 
 Route::get('/news', [NewsController::class, 'index'])->name('news.index');
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show');

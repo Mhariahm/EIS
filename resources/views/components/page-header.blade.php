@@ -1,4 +1,4 @@
-@props(['title', 'subtitle', 'breadcrumb'])
+@props(['title', 'breadcrumb', 'subtitle' => null])
 <section class="page-header">
     <div class="page-header-content">
         <div class="breadcrumb">
@@ -7,6 +7,8 @@
             <span>{{ $breadcrumb }}</span>
         </div>
         <h1 class="page-title">{{ $title }}</h1>
-        <p class="page-subtitle">{{ $subtitle }}</p>
+        @if (filled($subtitle))
+            <p class="page-subtitle">{{ $subtitle }}</p>
+        @endif
     </div>
 </section>

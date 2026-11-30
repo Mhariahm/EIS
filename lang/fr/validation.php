@@ -2,7 +2,9 @@
 
 return [
     'accepted' => 'Le champ « :attribute » doit être accepté.',
+    'after' => 'Le champ « :attribute » doit être une date postérieure à « :date ».',
     'after_or_equal' => 'Le champ « :attribute » doit être une date égale ou postérieure à « :date ».',
+    'before_or_equal' => 'Le champ « :attribute » doit être une date égale ou antérieure à « :date ».',
     'confirmed' => 'La confirmation du champ « :attribute » ne correspond pas.',
     'date' => 'Le champ « :attribute » doit être une date valide.',
     'dimensions' => 'L\'image dépasse les dimensions autorisées.',

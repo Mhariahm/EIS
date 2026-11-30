@@ -6,6 +6,8 @@ use App\Models\Concerns\LogsChanges;
 use App\Models\Concerns\PublishesTranslations;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 use Spatie\Translatable\HasTranslations;
 
@@ -25,6 +27,24 @@ class Campus extends Model
     public static function requiredTranslations(): array
     {
         return ['name', 'address'];
+    }
+
+    /** @return HasMany<AcademicYear, $this> */
+    public function academicYears(): HasMany
+    {
+        return $this->hasMany(AcademicYear::class);
+    }
+
+    /** @return BelongsToMany<GradeLevel, $this> */
+    public function gradeLevels(): BelongsToMany
+    {
+        return $this->belongsToMany(GradeLevel::class);
+    }
+
+    /** @return HasMany<AdmissionItem, $this> */
+    public function admissionItems(): HasMany
+    {
+        return $this->hasMany(AdmissionItem::class);
     }
 
     /** Le nouveau campus principal remplace l'ancien, en une seule opération. */

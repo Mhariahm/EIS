@@ -4318,3 +4318,34 @@ body {
     color: var(--primary-color);
     font-size: 1.2rem;
 }
+
+/* ===== CAMPUS SELECTOR ===== */
+.campus-selector {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 2rem 2rem 0;
+    background: var(--bg-light);
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.campus-selector a {
+    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--primary-color);
+    border-radius: var(--border-radius-large);
+    color: var(--primary-color);
+    text-decoration: none;
+}
+
+.campus-selector a.active,
+.campus-selector a:hover {
+    background: var(--primary-color);
+    color: var(--text-white);
+}
+
+/* Les blocs d'un trimestre s'affichent l'un sous l'autre : sur deux colonnes, ils dépassent de la carte. */
+.semester-card .term-schedule {
+    grid-template-columns: 1fr;
+}

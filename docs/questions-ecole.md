@@ -44,6 +44,26 @@ Le calendrier s'arrête à 2025-2026 et les actualités datent de 2024.
 - 3 à 5 actualités récentes (titre, date, texte, photo), à joindre
 - Autorisation d'utiliser les photos, surtout celles où des élèves sont reconnaissables : ______
 
+### C12. Dates contradictoires du calendrier 2025-2026
+
+Pouvez-vous corriger ces dates ? Cela évitera de reproduire les erreurs dans le calendrier 2026-2027.
+
+| Ce qu'indique le site | Problème | Correction |
+|---|---|---|
+| Vacances du 1er trimestre jusqu'au « dimanche 5 janvier 2026 » | Le 5 janvier 2026 est un lundi, jour de la rentrée | |
+| Eid-ul-Maulud le 5 septembre 2025, classé au 1er trimestre | L'année scolaire commence le 22 septembre | |
+| Portes ouvertes des 24 et 25 février 2026, classées dans la fin de la première moitié | La première moitié se termine le 20 février | |
+| Lundi de Pâques (6 avril) et fête du Travail (1er mai 2026), classés au 2e trimestre | Le 2e trimestre se termine le 3 avril | |
+| Activités du 9 au 12 juin 2026, classées dans la fin de la première moitié | La première moitié se termine le 5 juin, et la seconde commence le 15 | |
+
+### C13. Inscriptions
+
+La page des admissions demande de remplir un formulaire **en ligne**, mais ce formulaire n'existe plus. Plus bas, elle indique que le formulaire est disponible au bureau de l'école.
+
+- Comment les familles doivent-elles s'inscrire sur chaque campus ? ______
+- Le formulaire papier peut-il être téléchargé sur le site ? Si oui, merci de le joindre : ______
+- Quels documents sont demandés sur chaque campus ? ______
+
 ## À confirmer ensuite
 
 ### C4. Avis (pour information)
