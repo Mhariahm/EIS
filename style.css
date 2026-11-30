@@ -1462,6 +1462,12 @@ body {
     color: rgba(255, 255, 255, 0.8);
 }
 
+@media (max-width: 767px) {
+    .school-details p {
+        overflow-wrap: anywhere;
+    }
+}
+
 .school-description {
     display: block !important;
     margin-bottom: 1rem !important;

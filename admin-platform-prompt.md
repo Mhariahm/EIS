@@ -5,7 +5,7 @@ Build a comprehensive administration platform for Excellence International Schoo
 
 ## Current Website Structure
 The school currently has a modern, responsive website with the following pages:
-- **Main Website**: `Index.html` - Homepage with hero section, programs, testimonials, news & events, contact form (WhatsApp integrated)
+- **Main Website**: `index.html` - Homepage with hero section, programs, testimonials, news & events, contact form (WhatsApp integrated)
 - **Academic Calendar**: `academic-calendar.html` - Semester schedules, holidays, exam dates
 - **Library Catalog**: `library-catalog.html` - Book search, categories, digital resources
 - **Faculty Directory**: `faculty-directory.html` - Teacher profiles, departments, contact info
