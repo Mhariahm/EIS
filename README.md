@@ -69,17 +69,16 @@ EIS/
 
 ## 🚀 Getting Started
 
-Requirements: PHP 8.4+, Composer, Node.js 22+ and MySQL 8.4 (same version as production, not MariaDB).
+Requirements: PHP 8.4+, Composer, Node.js 22+ and MySQL 8.0 or 8.4 (not MariaDB). Production and CI use MySQL 8.4.
 
-1. As a MySQL administrator, create a local user and two databases (`eis_test` is used by the tests, which erase its data):
+1. As the local MySQL `root` user, create two databases (`eis_test` is used by the tests, which erase its data):
 
    ```sql
    CREATE DATABASE eis CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    CREATE DATABASE eis_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   CREATE USER 'eis'@'localhost' IDENTIFIED BY 'choose-a-password';
-   GRANT ALL PRIVILEGES ON eis.* TO 'eis'@'localhost';
-   GRANT ALL PRIVILEGES ON eis_test.* TO 'eis'@'localhost';
    ```
+
+   `root` is for local development only. In production, use a dedicated MySQL user that can only access the site's database.
 
 2. Install the project:
 

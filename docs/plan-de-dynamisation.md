@@ -94,7 +94,7 @@ Dernières versions relevées sur Packagist le 29/11/2026. Les contraintes décl
 |---|---|
 | Langage et framework | **PHP 8.4 minimum** (requis par plusieurs paquets Spatie ; 8.5 sur ce poste), **Laravel 13** |
 | Administration | **Filament 5** |
-| Base de données | **MySQL 8.4** en local, en test et en production (choix confirmé le 30/11/2026). |
+| Base de données | **MySQL 8.4** en production et dans l'intégration continue ; **MySQL 8.0.33 (DBngin)** en local (choix confirmé le 30/11/2026). |
 | Traductions | `spatie/laravel-translatable` 6 et `lara-zeus/spatie-translatable` 2 |
 | Images | `spatie/laravel-medialibrary` 11 et son plugin Filament (WebP, plusieurs tailles) |
 | Rôles | `spatie/laravel-permission` 8 et des policies Laravel |
@@ -110,7 +110,7 @@ Choix confirmé le 30/11/2026, avec MySQL 8.4. L'offre reste à préciser. L'arc
 
 | Sujet | Solution |
 |---|---|
-| Base de données | MySQL 8.4 en local, dans les tests et en production. MySQL 8.0 n'est plus maintenu par Oracle depuis avril 2026. |
+| Base de données | MySQL 8.4 en production et dans l'intégration continue, MySQL 8.0.33 en local. **L'intégration continue doit passer avec MySQL 8.4 avant chaque mise en ligne**, car les deux versions peuvent se comporter différemment. MySQL 8.0 n'est plus maintenu par Oracle depuis avril 2026. |
 | File d'attente | Pas de worker permanent. Une tâche cron lance le planificateur, qui traite la file avec `queue:work --stop-when-empty` et une durée limitée, sans exécutions simultanées. Les e-mails partent donc avec un léger délai. |
 | Compilation | Vite et Composer s'exécutent dans l'intégration continue. Le serveur reçoit `vendor/` (sans les paquets de développement) et `public/build/` : Node.js n'y est pas nécessaire. |
 | Dossier public | Le domaine doit pointer vers `public/`. **Ne jamais placer tout le projet dans un dossier accessible par le web** : `.env` et le code pourraient être exposés. |
@@ -249,14 +249,13 @@ Les durées sont indicatives, pour **un développeur Laravel expérimenté à te
 
 - [x] Déplacer le site dans `legacy/`, installer Laravel 13 et vérifier `http://eis.test`.
 - [x] Configurer MySQL dans `.env.example`, les tests et l'intégration continue (8.4).
-- [x] Installer MySQL 8.4.13 sur ce poste et créer les bases `eis` et `eis_test`, dans une instance réservée au projet (port 3309, données dans `~/.eis-mysql84`).
-- [ ] Créer l'utilisateur MySQL `eis`, renseigner `DB_PASSWORD` dans `.env`, puis lancer les migrations (voir le README).
+- [x] Créer les bases `eis` et `eis_test` dans le MySQL 8.0.33 de DBngin (port 3308), puis lancer les 3 migrations et les 18 tests. `root` sert uniquement en local.
 - [x] Créer le layout et les composants communs : en-tête, pied de page, SEO, cartes, fenêtres modales.
 - [x] Convertir l'accueil, le calendrier et les admissions en Blade, sans changer leur contenu.
 - [x] Regrouper le JavaScript, corriger l'erreur due aux liens `#` (T5) et celle du script des admissions. Compiler les fichiers avec Vite.
 - [x] Ajouter les routes du site et les redirections 301 des pages converties.
 - [x] Écrire l'intégration continue : Pint, tests et compilation Vite, avec MySQL.
-- [ ] Vérifier sa première exécution sur GitHub. Ses étapes sont vérifiées en local avec PHP 8.4 et MySQL 8.4.13.
+- [ ] Vérifier sa première exécution sur GitHub. Ses étapes ont été vérifiées sur ce poste avec PHP 8.4 et une instance temporaire de MySQL 8.4.13.
 
 Les 5 images utilisées sont dans `public/images/`, sans doublon. Les sessions sont en fichiers : les pages publiques fonctionnent donc sans base de données. Ce choix sera revu au lot 2.
 
@@ -322,6 +321,7 @@ Les frais et le formulaire d'inscription en ligne **restent désactivés**. Le f
 
 - [ ] Préparer une préproduction protégée et non indexée, puis y faire la recette avec l'école.
 - [ ] Optimiser les requêtes, les images et le cache. Vider le cache à chaque modification, sans jamais y mettre de brouillon ni de page d'administration.
+- [ ] Créer un utilisateur MySQL de production limité à la base du site (jamais `root`).
 - [ ] Configurer HTTPS, l'e-mail (SPF, DKIM, DMARC), le planificateur et la file d'attente par cron et le suivi des erreurs.
 - [ ] Sauvegarder chaque jour la base **et** les médias hors du serveur, puis **tester une restauration**.
 - [ ] Répéter le déploiement et le retour en arrière. Avant la bascule, sauvegarder le site actuel et noter sa configuration DNS.
@@ -368,4 +368,4 @@ Sans autre choix, la recommandation s'applique. **Les conditions de l'offre d'h�
 
 ## 9. Prochaine étape
 
-Le code du **lot 1** est prêt. Avant le lot 2, il faut vérifier les conditions de l'offre mutualisée, créer l'utilisateur MySQL et lancer les migrations sur ce poste, puis vérifier l'intégration continue sur GitHub. Il reste aussi à nommer un responsable et envoyer le [questionnaire](questions-ecole.md) à l'école.
+Le code du **lot 1** est prêt. Avant le lot 2, il faut vérifier les conditions de l'offre mutualisée et l'intégration continue sur GitHub. Il reste aussi à nommer un responsable et envoyer le [questionnaire](questions-ecole.md) à l'école.
